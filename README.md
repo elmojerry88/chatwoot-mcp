@@ -226,3 +226,9 @@ Contributions are welcome! Additional tools that could be added:
 - Labels and custom attributes
 - Reports and analytics
 - Bulk operations
+
+## Credits and upstream
+
+This independent fork is based on the original [chatwoot-mcp project by Hugo Blanc](https://github.com/hugoblanc/chatwoot-mcp).
+
+Original source revision: [95a254d](https://github.com/hugoblanc/chatwoot-mcp/commit/95a254d869d844eb80d07849753995fcf0ed3f68). Credit and appreciation go to Hugo Blanc and the original contributors. The original source and its MIT license notices are retained. This fork is maintained independently; it is not an official release of the upstream project.
