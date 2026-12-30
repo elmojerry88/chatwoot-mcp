@@ -6,14 +6,11 @@
  * Provides tools to manage conversations, messages, and contacts in Chatwoot.
  */
 
-import dotenv from "dotenv";
-
-// Load environment variables from .env file (for development)
-dotenv.config();
+import { loadDotEnv } from "./services/environment.js";
+import { initializeChatwootFromEnv } from "./services/runtime-config.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { initializeClient } from "./services/chatwoot-client.js";
 import {
   listConversations,
   ListConversationsSchema,
@@ -26,48 +23,14 @@ import {
   createMessage,
   CreateMessageSchema,
 } from "./tools/messages.js";
+import { registerAdditionalTools } from "./tools/register-additional-tools.js";
+import { withMcpErrorFlag } from "./tools/with-mcp-error-flag.js";
 
-// Validate environment variables
-function validateEnv() {
-  if (!process.env.CHATWOOT_BASE_URL) {
-    console.error("ERROR: CHATWOOT_BASE_URL is required");
-    console.error("\nPlease set:");
-    console.error("  CHATWOOT_BASE_URL - Your Chatwoot instance URL");
-    console.error("\nAuthentication options:");
-    console.error("  Option 1 (recommended): CHATWOOT_API_TOKEN - Your API access token (no expiration)");
-    console.error("  Option 2: CHATWOOT_EMAIL + CHATWOOT_PASSWORD - For JWT auth (tokens expire)");
-    process.exit(1);
-  }
-
-  const apiToken = process.env.CHATWOOT_API_TOKEN;
-  const email = process.env.CHATWOOT_EMAIL;
-  const password = process.env.CHATWOOT_PASSWORD;
-
-  // Validate authentication method
-  if (!apiToken && !email) {
-    console.error("ERROR: Either CHATWOOT_API_TOKEN or CHATWOOT_EMAIL must be provided");
-    process.exit(1);
-  }
-
-  return {
-    baseUrl: process.env.CHATWOOT_BASE_URL!,
-    apiAccessToken: apiToken,
-    email,
-    password,
-  };
-}
+// Load environment variables without writing to the stdio MCP transport.
+loadDotEnv();
 
 async function main() {
-  // Validate and get configuration
-  const config = validateEnv();
-
-  // Initialize Chatwoot client (API token or JWT)
-  await initializeClient({
-    baseUrl: config.baseUrl,
-    apiAccessToken: config.apiAccessToken,
-    email: config.email,
-    password: config.password,
-  });
+  const config = await initializeChatwootFromEnv();
 
   // Create MCP server
   const server = new McpServer({
@@ -113,7 +76,7 @@ Examples:
         openWorldHint: true,
       },
     },
-    listConversations
+    withMcpErrorFlag(listConversations)
   );
 
   server.registerTool(
@@ -147,7 +110,7 @@ Examples:
         openWorldHint: true,
       },
     },
-    getConversation
+    withMcpErrorFlag(getConversation)
   );
 
   // Messages
@@ -183,7 +146,7 @@ Examples:
         openWorldHint: true,
       },
     },
-    listMessages
+    withMcpErrorFlag(listMessages)
   );
 
   server.registerTool(
@@ -215,8 +178,10 @@ Examples:
         openWorldHint: true,
       },
     },
-    createMessage
+    withMcpErrorFlag(createMessage)
   );
+
+  registerAdditionalTools(server);
 
   // Start server
   const transport = new StdioServerTransport();
