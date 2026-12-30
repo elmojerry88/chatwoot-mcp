@@ -14,6 +14,7 @@ import {
   type ChatwootLoginCredentials,
 } from "./chatwoot-auth.js";
 import { loadTokens, saveTokens } from "./token-cache.js";
+import { registerSensitiveValue } from "./output-safety.js";
 
 export interface ChatwootClientConfig {
   /** Base URL of your Chatwoot instance */
@@ -51,6 +52,9 @@ const normalizeHttpErrors: Middleware = {
  * Tries API token first, falls back to JWT authentication.
  */
 export async function createChatwootClient(config: ChatwootClientConfig) {
+  registerSensitiveValue(config.apiAccessToken);
+  registerSensitiveValue(config.platformAppToken);
+  registerSensitiveValue(config.password);
   const client = createClient<paths>({
     baseUrl: config.baseUrl,
   });
@@ -63,7 +67,6 @@ export async function createChatwootClient(config: ChatwootClientConfig) {
     const authMiddleware: Middleware = {
       async onRequest({ request }) {
         request.headers.set("api_access_token", config.apiAccessToken!);
-        request.headers.set("Content-Type", "application/json");
         return request;
       },
     };
@@ -106,6 +109,9 @@ export async function createChatwootClient(config: ChatwootClientConfig) {
     );
   }
 
+  registerSensitiveValue(tokens.accessToken);
+  registerSensitiveValue(tokens.client);
+
   // Add JWT authentication middleware
   const authMiddleware: Middleware = {
     async onRequest({ request }) {
@@ -123,6 +129,8 @@ export async function createChatwootClient(config: ChatwootClientConfig) {
           email: config.email!,
           password: config.password,
         });
+        registerSensitiveValue(tokens.accessToken);
+        registerSensitiveValue(tokens.client);
 
         await saveTokens(config.baseUrl, config.email!, tokens);
       }
@@ -133,8 +141,6 @@ export async function createChatwootClient(config: ChatwootClientConfig) {
       request.headers.set("access-token", tokens!.accessToken);
       request.headers.set("expiry", tokens!.expiry);
       request.headers.set("token-type", "Bearer");
-      request.headers.set("Content-Type", "application/json");
-
       return request;
     },
   };

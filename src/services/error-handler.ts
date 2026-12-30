@@ -1,3 +1,5 @@
+import { sanitizeSensitiveString } from "./output-safety.js";
+
 /**
  * Error handling utilities for Chatwoot API responses
  */
@@ -13,21 +15,21 @@ export function handleApiError(error: unknown): string {
     if (response?.status) {
       switch (response.status) {
         case 400:
-          return "Error: Bad request. Please check your input parameters.";
+          return sanitizeSensitiveString("Error: Bad request. Please check your input parameters.");
         case 401:
-          return "Error: Authentication failed. Please check your API access token.";
+          return sanitizeSensitiveString("Error: Authentication failed. Please check your API access token.");
         case 403:
-          return "Error: Permission denied. You don't have access to this resource.";
+          return sanitizeSensitiveString("Error: Permission denied. You don't have access to this resource.");
         case 404:
-          return "Error: Resource not found. Please check the ID is correct.";
+          return sanitizeSensitiveString("Error: Resource not found. Please check the ID is correct.");
         case 422:
-          return "Error: Validation failed. Please check your input data format.";
+          return sanitizeSensitiveString("Error: Validation failed. Please check your input data format.");
         case 429:
-          return "Error: Rate limit exceeded. Please wait before making more requests.";
+          return sanitizeSensitiveString("Error: Rate limit exceeded. Please wait before making more requests.");
         case 500:
-          return "Error: Chatwoot server error. Please try again later.";
+          return sanitizeSensitiveString("Error: Chatwoot server error. Please try again later.");
         default:
-          return `Error: API request failed with status ${response.status}`;
+          return sanitizeSensitiveString(`Error: API request failed with status ${response.status}`);
       }
     }
   }
@@ -35,13 +37,13 @@ export function handleApiError(error: unknown): string {
   // Handle network errors
   if (error instanceof Error) {
     if (error.message.includes("ECONNREFUSED")) {
-      return "Error: Cannot connect to Chatwoot server. Please check the base URL and network connection.";
+      return sanitizeSensitiveString("Error: Cannot connect to Chatwoot server. Please check the base URL and network connection.");
     }
     if (error.message.includes("ETIMEDOUT")) {
-      return "Error: Request timed out. Please try again.";
+      return sanitizeSensitiveString("Error: Request timed out. Please try again.");
     }
-    return "Error: Unexpected failure while contacting Chatwoot.";
+    return sanitizeSensitiveString("Error: Unexpected failure while contacting Chatwoot.");
   }
 
-  return "Error: Unexpected error occurred while contacting Chatwoot.";
+  return sanitizeSensitiveString("Error: Unexpected error occurred while contacting Chatwoot.");
 }

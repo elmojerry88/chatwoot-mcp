@@ -1,3 +1,5 @@
+import { sanitizeToolResult } from "../services/output-safety.js";
+
 type ToolResult = {
   content?: Array<{ type?: string; text?: string }>;
   isError?: boolean;
@@ -9,17 +11,17 @@ export function withMcpErrorFlag<Callback extends (...args: any[]) => ToolResult
 ): Callback {
   const wrapped = async (...args: Parameters<Callback>): Promise<ToolResult> => {
     try {
-      const result = await handler(...args);
+      const result = sanitizeToolResult(await handler(...args));
       if (result.isError) return result;
       const hasErrorText = result.content?.some(
         (item) => item.type === "text" && /^Error:/i.test(item.text ?? "")
       );
       return hasErrorText ? { ...result, isError: true } : result;
     } catch {
-      return {
+      return sanitizeToolResult({
         content: [{ type: "text", text: "Error: Tool execution failed." }],
         isError: true,
-      };
+      });
     }
   };
   return wrapped as Callback;
