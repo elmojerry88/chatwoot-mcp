@@ -3,10 +3,12 @@
  */
 
 import { z } from "zod";
+import type { paths } from "../chatwoot-types.js";
 import { getClient } from "../services/chatwoot-client.js";
 import { handleApiError } from "../services/error-handler.js";
 import { ResponseFormat } from "../constants.js";
 import { AccountIdSchema, ResponseFormatSchema } from "../schemas/common.js";
+import { InlineFileSchema, inlineFileByteLength, createMultipartForm, MAX_INLINE_FILE_BYTES } from "../schemas/upload.js";
 
 /**
  * Schema for listing messages in a conversation
@@ -17,6 +19,8 @@ export const ListMessagesSchema = AccountIdSchema.extend({
     .int()
     .positive()
     .describe("The ID of the conversation"),
+  after: z.number().int().optional().describe("Fetch messages after this message ID; Chatwoot returns up to 100"),
+  before: z.number().int().optional().describe("Fetch messages before this message ID; Chatwoot returns up to 20"),
 })
   .merge(ResponseFormatSchema)
   .strict();
@@ -37,6 +41,10 @@ export async function listMessages(params: ListMessagesInput) {
           path: {
             account_id: params.account_id,
             conversation_id: params.conversation_id,
+          },
+          query: {
+            after: params.after,
+            before: params.before,
           },
         },
       }
@@ -73,6 +81,12 @@ export async function listMessages(params: ListMessagesInput) {
         content: msg.content,
         message_type: msg.message_type,
         created_at: msg.created_at,
+        content_type: msg.content_type,
+        content_attributes: msg.content_attributes || {},
+        source_id: msg.source_id,
+        echo_id: msg.echo_id,
+        sender_id: msg.sender_id,
+        sender_type: msg.sender_type,
         sender: msg.sender
           ? {
               id: msg.sender.id,
@@ -152,7 +166,58 @@ export const CreateMessageSchema = AccountIdSchema.extend({
     .boolean()
     .default(false)
     .describe("Whether the message is private (internal note)"),
-}).strict();
+  content_type: z.enum(["text", "input_email", "cards", "input_select", "form", "article"]).optional(),
+  content_attributes: z.record(z.string(), z.unknown()).optional(),
+  source_id: z.string().optional(),
+  sender_type: z.literal("AgentBot").optional(),
+  sender_id: z.number().int().optional(),
+  echo_id: z.string().optional(),
+  campaign_id: z.number().int().optional(),
+  template_params: z.object({
+    name: z.string(),
+    category: z.enum(["UTILITY", "MARKETING", "SHIPPING_UPDATE", "TICKET_UPDATE", "ISSUE_RESOLUTION"]),
+    language: z.string(),
+    content_mode: z.enum(["raw_template", "rendered"]).optional(),
+    processed_params: z.object({
+      body: z.record(z.string(), z.string()).optional(),
+      header: z.object({
+        media_url: z.string().url().optional(),
+        media_type: z.enum(["image", "video", "document"]).optional(),
+      }).strict().optional(),
+      buttons: z.array(z.object({
+        type: z.enum(["url", "copy_code"]).optional(),
+        parameter: z.string().optional(),
+      }).strict()).optional(),
+    }).strict(),
+  }).strict().optional(),
+  attachments: z.array(InlineFileSchema).max(10).optional()
+    .describe("Optional multipart attachments as inline base64 bytes; local paths are not read"),
+})
+  .merge(ResponseFormatSchema)
+  .strict()
+  .superRefine((value, context) => {
+    const totalBytes = (value.attachments ?? []).reduce((sum, file) => sum + inlineFileByteLength(file), 0);
+    if (totalBytes > MAX_INLINE_FILE_BYTES) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: `attachments must total at most ${MAX_INLINE_FILE_BYTES} bytes`, path: ["attachments"] });
+    }
+    if (value.attachments?.length && (
+      value.source_id !== undefined ||
+      value.sender_type !== undefined ||
+      value.sender_id !== undefined ||
+      value.echo_id !== undefined ||
+      value.campaign_id !== undefined ||
+      value.template_params !== undefined
+    )) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "The documented multipart message contract does not include these JSON-only fields",
+        path: ["attachments"],
+      });
+    }
+    if (value.sender_type && value.sender_id === undefined) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "sender_id is required when sender_type is AgentBot", path: ["sender_id"] });
+    }
+  });
 
 export type CreateMessageInput = z.infer<typeof CreateMessageSchema>;
 
@@ -163,6 +228,17 @@ export async function createMessage(params: CreateMessageInput) {
   try {
     const client = getClient();
 
+    const {
+      account_id: _accountId,
+      conversation_id: _conversationId,
+      attachments,
+      response_format: _responseFormat,
+      ...messageBody
+    } = params;
+    const body = attachments?.length
+      ? createMultipartForm(messageBody, attachments.map((file) => ({ fieldName: "attachments[]", file })))
+      : messageBody;
+
     const { data, error, response } = await client.POST(
       "/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages",
       {
@@ -172,11 +248,7 @@ export async function createMessage(params: CreateMessageInput) {
             conversation_id: params.conversation_id,
           },
         },
-        body: {
-          content: params.content,
-          message_type: params.message_type,
-          private: params.private,
-        } as any,
+        body: body as unknown as paths["/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages"]["post"]["requestBody"]["content"]["application/json"],
       }
     );
 
@@ -200,6 +272,10 @@ export async function createMessage(params: CreateMessageInput) {
       created_at: message.created_at,
       conversation_id: params.conversation_id,
       private: message.private,
+      content_type: message.content_type,
+      content_attributes: message.content_attributes || {},
+      source_id: message.source_id,
+      echo_id: message.echo_id,
     };
 
     const textContent = `Message #${output.id} created successfully in conversation #${params.conversation_id}`;

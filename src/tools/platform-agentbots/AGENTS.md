@@ -10,7 +10,7 @@ Família: platform. Módulo responsável exclusivamente pelas operações abaixo
 - Nome MCP proposto: `chatwoot_platform_list_all_agent_bots`
 - Entrada: sem parâmetros; sem body
 - Respostas: 200 application/json: array<agent_bot>; 401 application/json: bad_request_error
-- Estado: pendente.
+- Estado: implementado; mock-testado.
 
 ### [POST /platform/api/v1/agent_bots](create-an-agent-bot/AGENTS.md)
 
@@ -18,7 +18,7 @@ Família: platform. Módulo responsável exclusivamente pelas operações abaixo
 - Nome MCP proposto: `chatwoot_platform_create_an_agent_bot`
 - Entrada: sem parâmetros; application/json: platform_agent_bot_create_update_payload
 - Respostas: 200 application/json: agent_bot; 401 application/json: bad_request_error
-- Estado: pendente.
+- Estado: implementado; mock-testado, incluindo avatar multipart inline.
 
 ### [GET /platform/api/v1/agent_bots/{id}](get-details-of-a-single-agent-bot/AGENTS.md)
 
@@ -26,7 +26,7 @@ Família: platform. Módulo responsável exclusivamente pelas operações abaixo
 - Nome MCP proposto: `chatwoot_platform_get_details_of_a_single_agent_bot`
 - Entrada: path id:integer*; sem body
 - Respostas: 200 application/json: agent_bot; 401 application/json: bad_request_error; 404 application/json: bad_request_error
-- Estado: pendente.
+- Estado: implementado; mock-testado.
 
 ### [PATCH /platform/api/v1/agent_bots/{id}](update-an-agent-bot/AGENTS.md)
 
@@ -34,7 +34,7 @@ Família: platform. Módulo responsável exclusivamente pelas operações abaixo
 - Nome MCP proposto: `chatwoot_platform_update_an_agent_bot`
 - Entrada: path id:integer*; application/json: platform_agent_bot_create_update_payload
 - Respostas: 200 application/json: agent_bot; 401 application/json: bad_request_error
-- Estado: pendente.
+- Estado: implementado; mock-testado, incluindo avatar multipart inline.
 
 ### [DELETE /platform/api/v1/agent_bots/{id}](delete-an-agent-bot/AGENTS.md)
 
@@ -42,4 +42,4 @@ Família: platform. Módulo responsável exclusivamente pelas operações abaixo
 - Nome MCP proposto: `chatwoot_platform_delete_an_agent_bot`
 - Entrada: path id:integer*; sem body
 - Respostas: 200 sem corpo/esquema declarado; 401 application/json: bad_request_error; 404 application/json: bad_request_error
-- Estado: pendente.
+- Estado: implementado; mock-testado.

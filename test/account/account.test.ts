@@ -87,6 +87,21 @@ describe("account tools", () => {
     });
   });
 
+  it("supports the documented form-urlencoded account update variant", async () => {
+    await updateAccount({
+      account_id: 11,
+      name: "Customer care",
+      auto_resolve_ignore_waiting: false,
+      body_format: "form_urlencoded",
+      response_format: ResponseFormat.JSON,
+    });
+
+    const options = http.PATCH.mock.calls[0]?.[1] as { body: URLSearchParams; headers: HeadersInit };
+    expect(options.body).toBeInstanceOf(URLSearchParams);
+    expect(options.body.toString()).toBe("name=Customer+care&auto_resolve_ignore_waiting=false");
+    expect(options.headers).toMatchObject({ "Content-Type": "application/x-www-form-urlencoded" });
+  });
+
   it("returns permission errors without a false update result", async () => {
     expect(typeof updateAccount).toBe("function");
     http.PATCH.mockResolvedValueOnce({

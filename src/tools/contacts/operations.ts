@@ -6,6 +6,7 @@ import { CHARACTER_LIMIT, ResponseFormat } from "../../constants.js";
 import { AccountIdSchema, ResponseFormatSchema } from "../../schemas/common.js";
 import { handleApiError } from "../../services/error-handler.js";
 import { getClient } from "../../services/chatwoot-client.js";
+import { createMultipartForm, InlineFileSchema } from "../../schemas/upload.js";
 
 const ContactIdSchema = z.number().describe("ID of the contact");
 const ExportIdSchema = z.number().int().describe("ID of the export");
@@ -63,6 +64,7 @@ const ContactPayloadFields = {
   blocked: z.boolean().optional(),
   phone_number: z.string().optional(),
   avatar_url: z.string().optional(),
+  avatar: InlineFileSchema.optional().describe("Avatar bytes supplied inline as base64; local paths are not read"),
   identifier: z.string().optional(),
   additional_attributes: ContactAttributesSchema.optional(),
   custom_attributes: ContactAttributesSchema.optional(),
@@ -99,18 +101,25 @@ export const CreateContactSchema = AccountIdSchema.extend({
   ...ContactPayloadFields,
 })
   .merge(ResponseFormatSchema)
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (value.avatar && value.avatar_url) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Provide avatar bytes or avatar_url, not both", path: ["avatar"] });
+    }
+  });
 export type CreateContactInput = z.infer<typeof CreateContactSchema>;
 
 export async function createContact(params: CreateContactInput) {
   try {
-    const { account_id, response_format, ...body } = params;
+    const { account_id, response_format, avatar, ...body } = params;
+    const requestBody = avatar
+      ? createMultipartForm(body, [{ fieldName: "avatar", file: avatar }])
+      : body as paths["/api/v1/accounts/{account_id}/contacts"]["post"]["requestBody"]["content"]["application/json"];
     const { data, error, response } = await getClient().POST(
       "/api/v1/accounts/{account_id}/contacts",
       {
         params: { path: { account_id } },
-        // openapi-typescript emits Record<string, never> for these documented free-form objects.
-        body: body as paths["/api/v1/accounts/{account_id}/contacts"]["post"]["requestBody"]["content"]["application/json"],
+        body: requestBody as paths["/api/v1/accounts/{account_id}/contacts"]["post"]["requestBody"]["content"]["application/json"],
       }
     );
     if (error) return apiError(response, error);
@@ -145,17 +154,25 @@ export const UpdateContactSchema = AccountIdSchema.extend({
   ...ContactPayloadFields,
 })
   .merge(ResponseFormatSchema)
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (value.avatar && value.avatar_url) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "Provide avatar bytes or avatar_url, not both", path: ["avatar"] });
+    }
+  });
 export type UpdateContactInput = z.infer<typeof UpdateContactSchema>;
 
 export async function updateContact(params: UpdateContactInput) {
   try {
-    const { account_id, id, response_format, ...body } = params;
+    const { account_id, id, response_format, avatar, ...body } = params;
+    const requestBody = avatar
+      ? createMultipartForm(body, [{ fieldName: "avatar", file: avatar }])
+      : body as paths["/api/v1/accounts/{account_id}/contacts/{id}"]["put"]["requestBody"]["content"]["application/json"];
     const { data, error, response } = await getClient().PUT(
       "/api/v1/accounts/{account_id}/contacts/{id}",
       {
         params: { path: { account_id, id } },
-        body: body as paths["/api/v1/accounts/{account_id}/contacts/{id}"]["put"]["requestBody"]["content"]["application/json"],
+        body: requestBody as paths["/api/v1/accounts/{account_id}/contacts/{id}"]["put"]["requestBody"]["content"]["application/json"],
       }
     );
     if (error) return apiError(response, error);

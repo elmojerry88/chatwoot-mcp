@@ -1,6 +1,8 @@
 import { z } from "zod";
+import type { paths } from "../../../chatwoot-types.js";
 import { ResponseFormat } from "../../../constants.js";
 import { ResponseFormatSchema } from "../../../schemas/common.js";
+import { createMultipartForm } from "../../../schemas/upload.js";
 import { getPlatformApiClient } from "../../../services/chatwoot-client.js";
 import { AgentBotCreateUpdatePayloadSchema, AgentBotIdSchema } from "../agent-bot-schemas.js";
 import { handlePlatformAgentBotApiError, redactAgentBot } from "../agent-bot-utils.js";
@@ -8,15 +10,21 @@ import { handlePlatformAgentBotApiError, redactAgentBot } from "../agent-bot-uti
 export const UpdateAnAgentBotSchema = AgentBotIdSchema
   .merge(AgentBotCreateUpdatePayloadSchema)
   .merge(ResponseFormatSchema)
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (value.avatar && value.avatar_url) context.addIssue({ code: z.ZodIssueCode.custom, message: "Provide avatar bytes or avatar_url, not both", path: ["avatar"] });
+  });
 export type UpdateAnAgentBotInput = z.infer<typeof UpdateAnAgentBotSchema>;
 
 export async function updateAnAgentBot(params: UpdateAnAgentBotInput) {
   try {
-    const { id, response_format, ...body } = params;
+    const { id, response_format, avatar, ...body } = params;
+    const requestBody = avatar
+      ? createMultipartForm(body, [{ fieldName: "avatar", file: avatar }])
+      : body;
     const { data, error, response } = await getPlatformApiClient().PATCH(
       "/platform/api/v1/agent_bots/{id}",
-      { params: { path: { id } }, body }
+      { params: { path: { id } }, body: requestBody as unknown as paths["/platform/api/v1/agent_bots/{id}"]["patch"]["requestBody"]["content"]["application/json"] }
     );
 
     if (error || !data) {

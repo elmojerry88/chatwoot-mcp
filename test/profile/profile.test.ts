@@ -88,4 +88,30 @@ describe("profile tools", () => {
     });
     expect(result.structuredContent).not.toHaveProperty("access_token");
   });
+
+  it("sends a profile avatar through nested multipart fields from inline bytes", async () => {
+    const tools = await loadProfileTools();
+    expect(tools).not.toBeNull();
+    if (!tools) return;
+    const put = vi.fn().mockResolvedValue({
+      data: { ...profileFixture, name: "Updated" },
+      error: undefined,
+      response: new Response(null, { status: 200 }),
+    });
+    getClientMock.mockReturnValue({ PUT: put });
+    const params = tools.UpdateProfileSchema.parse({
+      profile: {
+        name: "Updated",
+        avatar: { filename: "profile.png", content_type: "image/png", data_base64: "aGVsbG8=" },
+      },
+      response_format: "json",
+    });
+
+    await tools.updateProfile(params);
+
+    const request = put.mock.calls[0]?.[1] as { body: FormData };
+    expect(request.body).toBeInstanceOf(FormData);
+    expect(request.body.get("profile[name]")).toBe("Updated");
+    expect(await (request.body.get("profile[avatar]") as Blob).text()).toBe("hello");
+  });
 });

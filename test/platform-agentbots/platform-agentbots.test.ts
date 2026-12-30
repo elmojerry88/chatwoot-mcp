@@ -191,4 +191,25 @@ describe("Platform API agent bot tools", () => {
     ).toMatchObject({ name: "Synthetic help bot", avatar_url: "https://example.test/avatar.png" });
     expect(() => tools.UpdateAnAgentBotSchema.parse({ id: 47, access_token: accessToken })).toThrow();
   });
+
+  it("uploads Platform agent-bot avatars from inline bytes for create and update", async () => {
+    const tools = await loadPlatformAgentBots();
+    expect(tools).not.toBeNull();
+    if (!tools) return;
+    const avatar = { filename: "platform-bot.png", content_type: "image/png", data_base64: "aGVsbG8=" };
+
+    const post = vi.fn().mockResolvedValue({ data: agentBotFixture, error: undefined, response: new Response(null, { status: 200 }) });
+    getPlatformApiClientMock.mockReturnValue({ POST: post });
+    await tools.createAnAgentBot(tools.CreateAnAgentBotSchema.parse({ name: "Bot", avatar, response_format: "json" }));
+    const createRequest = post.mock.calls[0]?.[1] as { body: FormData };
+    expect(createRequest.body).toBeInstanceOf(FormData);
+    expect(await (createRequest.body.get("avatar") as Blob).text()).toBe("hello");
+
+    const patch = vi.fn().mockResolvedValue({ data: agentBotFixture, error: undefined, response: new Response(null, { status: 200 }) });
+    getPlatformApiClientMock.mockReturnValue({ PATCH: patch });
+    await tools.updateAnAgentBot(tools.UpdateAnAgentBotSchema.parse({ id: 47, avatar, response_format: "json" }));
+    const updateRequest = patch.mock.calls[0]?.[1] as { body: FormData };
+    expect(updateRequest.body).toBeInstanceOf(FormData);
+    expect(await (updateRequest.body.get("avatar") as Blob).text()).toBe("hello");
+  });
 });

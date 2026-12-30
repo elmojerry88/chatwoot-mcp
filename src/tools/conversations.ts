@@ -23,7 +23,7 @@ export const ListConversationsSchema = AccountIdSchema.merge(PaginationSchema)
       .default("open")
       .describe("Filter conversations by status"),
     assignee_type: z
-      .enum(["me", "unassigned", "all"])
+      .enum(["me", "unassigned", "all", "assigned"])
       .optional()
       .describe("Filter by assignee type"),
     inbox_id: z
@@ -32,6 +32,23 @@ export const ListConversationsSchema = AccountIdSchema.merge(PaginationSchema)
       .positive()
       .optional()
       .describe("Filter conversations by inbox ID"),
+    q: z.string().optional().describe("Filter conversations by messages containing this term"),
+    team_id: z.number().int().positive().optional().describe("Filter conversations by team ID"),
+    labels: z.array(z.string()).optional().describe("Filter conversations by one or more labels"),
+    sort_by: z.enum([
+      "last_activity_at_asc",
+      "last_activity_at_desc",
+      "last_message_at_desc",
+      "last_message_at_asc",
+      "created_at_asc",
+      "created_at_desc",
+      "priority_asc",
+      "priority_desc",
+      "waiting_since_asc",
+      "waiting_since_desc",
+      "priority_desc_created_at_asc",
+      "unread",
+    ]).optional().describe("Sort conversations using a documented V1 order"),
   })
   .strict();
 
@@ -56,7 +73,11 @@ export async function listConversations(params: ListConversationsInput) {
             status: params.status,
             assignee_type: params.assignee_type,
             inbox_id: params.inbox_id,
-          } as any,
+            q: params.q,
+            team_id: params.team_id,
+            labels: params.labels,
+            sort_by: params.sort_by,
+          },
         },
       }
     );
@@ -106,6 +127,8 @@ export async function listConversations(params: ListConversationsInput) {
         unread_count: conv.unread_count,
         last_activity_at: conv.last_activity_at,
         messages_count: conv.messages_count,
+        labels: conv.labels || [],
+        custom_attributes: conv.custom_attributes || {},
       })),
       meta: {
         current_page: meta.current_page,

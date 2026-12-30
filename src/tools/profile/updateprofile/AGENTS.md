@@ -8,7 +8,7 @@
 - Versão HTTP: V1, conforme a rota oficial
 - Responsabilidade: Update user profile
 - Fonte: [Swagger oficial do Chatwoot v4.21.0](https://github.com/chatwoot/chatwoot/blob/v4.21.0/swagger/swagger.json) e [documentação da família](https://developers.chatwoot.com/api-reference/introduction). Fonte estrutural MIT, atribuição a Chatwoot e contribuidores.
-- Estado MCP: ausente do Swagger local — reconciliar primeiro
+- Estado MCP: implementado e mock-testado; suporta multipart de avatar por bytes inline
 - Ferramenta proposta: `chatwoot_update_profile`
 - Destino: `src/tools/profile/updateprofile/index.ts`
 - Segurança especificada: userBearerAuth OU userApiKey
@@ -22,6 +22,8 @@ As quatro ferramentas originais não devem mudar de nome, schema público nem co
 Nenhum parâmetro declarado no contrato.
 
 ## Corpo do pedido
+
+No MCP, o campo opcional `profile.avatar` recebe `{ filename, content_type, data_base64 }`. O servidor envia o campo multipart aninhado sem ler caminho local.
 
 Obrigatório: sim
 

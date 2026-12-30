@@ -8,7 +8,7 @@
 - Versão HTTP: V1, conforme a rota oficial
 - Responsabilidade: Update account
 - Fonte: [Swagger oficial do Chatwoot v4.21.0](https://github.com/chatwoot/chatwoot/blob/v4.21.0/swagger/swagger.json) e [documentação da família](https://developers.chatwoot.com/api-reference/introduction). Fonte estrutural MIT, atribuição a Chatwoot e contribuidores.
-- Estado MCP: ausente do Swagger local — reconciliar primeiro
+- Estado MCP: implementado e testado por mock; suporta JSON e application/x-www-form-urlencoded
 - Ferramenta proposta: `chatwoot_update_account`
 - Destino: `src/tools/account/update-account/index.ts`
 - Segurança especificada: userBearerAuth OU userApiKey
@@ -39,6 +39,8 @@ Esquemas integrais dos parâmetros:
 ```
 
 ## Corpo do pedido
+
+No MCP, `body_format` pode ser `json` (default compatível) ou `form_urlencoded`. A opção seleciona o media type documentado e preserva os mesmos campos do payload.
 
 Obrigatório: sim
 

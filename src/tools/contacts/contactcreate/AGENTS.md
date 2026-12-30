@@ -8,7 +8,7 @@
 - Versão HTTP: V1, conforme a rota oficial
 - Responsabilidade: Create Contact
 - Fonte: [Swagger oficial do Chatwoot v4.21.0](https://github.com/chatwoot/chatwoot/blob/v4.21.0/swagger/swagger.json) e [documentação da família](https://developers.chatwoot.com/api-reference/introduction). Fonte estrutural MIT, atribuição a Chatwoot e contribuidores.
-- Estado MCP: pendente
+- Estado MCP: implementado e mock-testado; inclui upload de avatar por bytes inline
 - Ferramenta proposta: `chatwoot_create_contact`
 - Destino: `src/tools/contacts/contactcreate/index.ts`
 - Segurança especificada: userBearerAuth OU userApiKey
@@ -39,6 +39,8 @@ Esquemas integrais dos parâmetros:
 ```
 
 ## Corpo do pedido
+
+Para o campo binário `avatar`, o MCP recebe `{ filename, content_type, data_base64 }` e constrói multipart usando apenas os bytes fornecidos. Não aceita nem lê caminho local. Use `avatar_url` ou `avatar`, não ambos.
 
 Obrigatório: sim
 

@@ -106,4 +106,20 @@ describe("account agent bot tools", () => {
     expect(result.structuredContent).toBeDefined();
     expect(JSON.stringify(result)).not.toContain("synthetic-token");
   });
+
+  it("uploads account agent-bot avatars from inline bytes for create and update", async () => {
+    const avatar = { filename: "bot.png", content_type: "image/png", data_base64: "aGVsbG8=" };
+    const createInput = createModule.CreateAnAccountAgentBotSchema.parse({ account_id: 3, name: "Support bot", avatar, response_format: json });
+    await createModule.createAnAccountAgentBot(createInput);
+    const createRequest = mocks.POST.mock.calls[0]?.[1] as { body: FormData };
+    expect(createRequest.body).toBeInstanceOf(FormData);
+    expect(createRequest.body.get("name")).toBe("Support bot");
+    expect(await (createRequest.body.get("avatar") as Blob).text()).toBe("hello");
+
+    const updateInput = updateModule.UpdateAnAccountAgentBotSchema.parse({ account_id: 3, id: 5, avatar, response_format: json });
+    await updateModule.updateAnAccountAgentBot(updateInput);
+    const updateRequest = mocks.PATCH.mock.calls[0]?.[1] as { body: FormData };
+    expect(updateRequest.body).toBeInstanceOf(FormData);
+    expect(await (updateRequest.body.get("avatar") as Blob).text()).toBe("hello");
+  });
 });

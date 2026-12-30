@@ -46,14 +46,18 @@ async function main() {
       title: "List Chatwoot Conversations",
       description: `List conversations from a Chatwoot account with filtering options.
 
-This tool retrieves conversations from Chatwoot, allowing you to filter by status, assignee, and inbox. Supports pagination for large result sets.
+This tool retrieves conversations from Chatwoot with the documented filters and pagination.
 
 Args:
   - account_id (number): The numeric ID of the Chatwoot account (required)
   - page (number): Page number for pagination, starts at 1 (default: 1)
   - status (string): Filter by conversation status - "open", "resolved", "pending", "snoozed", or "all" (default: "open")
-  - assignee_type (string): Filter by assignee - "me", "unassigned", or "all" (optional)
+  - assignee_type (string): Filter by assignee - "me", "unassigned", "all", or "assigned" (optional)
   - inbox_id (number): Filter by specific inbox ID (optional)
+  - q (string): Filter by conversations with messages containing this term (optional)
+  - team_id (number): Filter by team ID (optional)
+  - labels (string[]): Filter by one or more conversation labels (optional)
+  - sort_by (string): Documented conversation sort order (optional)
   - response_format (string): Output format - "markdown" or "json" (default: "markdown")
 
 Returns:
@@ -125,6 +129,8 @@ This tool retrieves all messages from a specific conversation, including message
 Args:
   - account_id (number): The numeric ID of the Chatwoot account (required)
   - conversation_id (number): The ID of the conversation (required)
+  - after (number): Fetch messages after this message ID, up to 100 results (optional)
+  - before (number): Fetch messages before this message ID, up to 20 results (optional)
   - response_format (string): Output format - "markdown" or "json" (default: "markdown")
 
 Returns:
@@ -163,6 +169,8 @@ Args:
   - content (string): The message content (required)
   - message_type (string): Type of message - "outgoing" or "incoming" (default: "outgoing")
   - private (boolean): Whether this is a private internal note (default: false)
+  - content_type, content_attributes, source_id, sender_type, sender_id, echo_id, campaign_id, template_params: additional documented message fields
+  - attachments: Files as bounded inline base64 bytes; local filesystem paths are not accepted
 
 Returns:
   Created message details including ID and confirmation

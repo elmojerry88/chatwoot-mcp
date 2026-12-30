@@ -8,7 +8,7 @@
 - Versão HTTP: V1, conforme a rota oficial
 - Responsabilidade: Create an Agent Bot
 - Fonte: [Swagger oficial do Chatwoot v4.21.0](https://github.com/chatwoot/chatwoot/blob/v4.21.0/swagger/swagger.json) e [documentação da família](https://developers.chatwoot.com/api-reference/introduction). Fonte estrutural MIT, atribuição a Chatwoot e contribuidores.
-- Estado MCP: pendente
+- Estado MCP: implementado e mock-testado; inclui upload de avatar por bytes inline
 - Ferramenta proposta: `chatwoot_platform_create_an_agent_bot`
 - Destino: `src/tools/platform-agentbots/create-an-agent-bot/index.ts`
 - Segurança especificada: platformAppBearerAuth OU platformAppApiKey
@@ -22,6 +22,8 @@ As quatro ferramentas originais não devem mudar de nome, schema público nem co
 Nenhum parâmetro declarado no contrato.
 
 ## Corpo do pedido
+
+Para `avatar` binário, envie `{ filename, content_type, data_base64 }`; o servidor constrói multipart sem ler paths locais. `avatar` e `avatar_url` são alternativas mutuamente exclusivas.
 
 Obrigatório: sim
 

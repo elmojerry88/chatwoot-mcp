@@ -10,7 +10,7 @@ Família: application. Módulo responsável exclusivamente pelas operações aba
 - Nome MCP proposto: `chatwoot_get_profile`
 - Entrada: sem parâmetros; sem body
 - Respostas: 200 application/json: user; 401 application/json: bad_request_error
-- Estado: pendente.
+- Estado: implementado; mock-testado.
 
 ### [PUT /api/v1/profile](updateprofile/AGENTS.md)
 
@@ -18,4 +18,4 @@ Família: application. Módulo responsável exclusivamente pelas operações aba
 - Nome MCP proposto: `chatwoot_update_profile`
 - Entrada: sem parâmetros; application/json: object; multipart/form-data: object
 - Respostas: 200 application/json: user; 401 sem corpo/esquema declarado
-- Estado: ausente do Swagger local — reconciliar primeiro.
+- Estado: implementado; JSON e multipart de avatar por bytes inline mock-testados.

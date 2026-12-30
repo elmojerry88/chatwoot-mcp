@@ -10,7 +10,7 @@ Família: application. Módulo responsável exclusivamente pelas operações aba
 - Nome MCP proposto: `chatwoot_get_account_details`
 - Entrada: path account_id:integer*; sem body
 - Respostas: 200 application/json: account_show_response; 401 application/json: bad_request_error; 404 application/json: bad_request_error
-- Estado: ausente do Swagger local — reconciliar primeiro.
+- Estado: implementado; mock-testado.
 
 ### [PATCH /api/v1/accounts/{account_id}](update-account/AGENTS.md)
 
@@ -18,4 +18,4 @@ Família: application. Módulo responsável exclusivamente pelas operações aba
 - Nome MCP proposto: `chatwoot_update_account`
 - Entrada: path account_id:integer*; application/json: account_update_payload; application/x-www-form-urlencoded: account_update_payload
 - Respostas: 200 application/json: account_detail; 401 application/json: bad_request_error; 404 application/json: bad_request_error; 422 application/json: bad_request_error
-- Estado: ausente do Swagger local — reconciliar primeiro.
+- Estado: implementado; mock e form-urlencoded transport testados.

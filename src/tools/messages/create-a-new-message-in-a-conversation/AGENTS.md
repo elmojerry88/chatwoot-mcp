@@ -9,6 +9,7 @@
 - Responsabilidade: Create New Message
 - Fonte: [Swagger oficial do Chatwoot v4.21.0](https://github.com/chatwoot/chatwoot/blob/v4.21.0/swagger/swagger.json) e [documentação da família](https://developers.chatwoot.com/api-reference/introduction). Fonte estrutural MIT, atribuição a Chatwoot e contribuidores.
 - Estado MCP: existente — preservar
+- A ferramenta existente expõe os campos JSON documentados e anexos multipart com `{ filename, content_type, data_base64 }` inline; caminhos locais não são lidos. O limite é 10 MiB por mensagem.
 - Ferramenta existente: `chatwoot_create_message`
 - Destino: `src/tools/messages.ts`
 - Segurança especificada: userBearerAuth OU agentBotBearerAuth OU userApiKey OU agentBotApiKey

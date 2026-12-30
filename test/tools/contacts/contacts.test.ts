@@ -15,6 +15,7 @@ vi.mock("../../../src/services/chatwoot-client.js", () => ({
 
 import {
   CreateContactSchema,
+  UpdateContactSchema,
   createContact,
   createContactExport,
   createContactInbox,
@@ -91,6 +92,33 @@ describe("contacts tools", () => {
   it("validates documented create-contact fields and rejects unknown inputs", () => {
     expect(CreateContactSchema.parse({ account_id: 2, inbox_id: 5 }).inbox_id).toBe(5);
     expect(() => CreateContactSchema.parse({ account_id: 2, inbox_id: 5, random: true })).toThrow();
+  });
+
+  it("sends contact avatar bytes as multipart and rejects a local path input", async () => {
+    const avatar = { filename: "contact.png", content_type: "image/png", data_base64: "aGVsbG8=" };
+    const params = CreateContactSchema.parse({ account_id: 2, inbox_id: 5, name: "Ada", avatar });
+
+    await createContact(params);
+
+    const request = mocks.POST.mock.calls[0]?.[1] as { body: FormData };
+    expect(request.body).toBeInstanceOf(FormData);
+    expect(request.body.get("inbox_id")).toBe("5");
+    expect(await (request.body.get("avatar") as Blob).text()).toBe("hello");
+    expect(() => CreateContactSchema.parse({ account_id: 2, inbox_id: 5, avatar_path: "/etc/passwd" })).toThrow();
+  });
+
+  it("sends updated contact avatar bytes as multipart", async () => {
+    const params = UpdateContactSchema.parse({
+      account_id: 2,
+      id: 17,
+      avatar: { filename: "updated.png", content_type: "image/png", data_base64: "aGVsbG8=" },
+    });
+
+    await updateContact(params);
+
+    const request = mocks.PUT.mock.calls[0]?.[1] as { body: FormData };
+    expect(request.body).toBeInstanceOf(FormData);
+    expect(await (request.body.get("avatar") as Blob).text()).toBe("hello");
   });
 
   it("uses each documented V1 method and route with synthetic API responses", async () => {
