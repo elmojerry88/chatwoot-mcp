@@ -186,7 +186,7 @@ describe("Chatwoot tool registration", () => {
     }
   });
 
-  it("returns a blocked destructive operation as an MCP error", async () => {
+  it("requires explicit confirmation before the destructive account-user tool can run", async () => {
     const server = new McpServer({ name: "chatwoot-test", version: "1.0.0" });
     registerAdditionalTools(server);
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -196,10 +196,10 @@ describe("Chatwoot tool registration", () => {
       await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
       const result = await client.callTool({
         name: "chatwoot_platform_delete_an_account_user",
-        arguments: { account_id: 9, response_format: "json" },
+        arguments: { account_id: 9, user_id: 12, response_format: "json" },
       });
       expect(result.isError).toBe(true);
-      expect(JSON.stringify(result)).toMatch(/blocked/i);
+      expect(JSON.stringify(result)).toMatch(/confirm_delete/i);
     } finally {
       await Promise.all([client.close(), server.close()]);
     }

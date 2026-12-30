@@ -90,8 +90,8 @@ describe("P1 regression fixes", () => {
     expect(result.structuredContent).toMatchObject({ id: 7, name: "Synthetic user" });
   });
 
-  it("blocks the ambiguous Platform account-user delete without sending a request", async () => {
-    const fetchMock = vi.fn();
+  it("sends an explicit account-user target with only Platform auth and does not claim deletion on HTTP 200", async () => {
+    const fetchMock = vi.fn(async (_request: Request) => new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     await initializeChatwootFromEnv({
       CHATWOOT_BASE_URL: "https://chatwoot.example.test",
@@ -99,11 +99,22 @@ describe("P1 regression fixes", () => {
       CHATWOOT_PLATFORM_APP_TOKEN: "synthetic-platform-token",
     });
 
-    const result = await deleteAnAccountUser({ account_id: 9, response_format: ResponseFormat.JSON });
+    const result = await deleteAnAccountUser({
+      account_id: 9,
+      user_id: 12,
+      confirm_delete: true,
+      response_format: ResponseFormat.JSON,
+    });
 
-    expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toMatch(/blocked|disabled|ambiguous/i);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const request = fetchMock.mock.calls[0]?.[0];
+    expect(request?.method).toBe("DELETE");
+    expect(request?.url).toBe("https://chatwoot.example.test/platform/api/v1/accounts/9/account_users?user_id=12");
+    expect(request?.headers.get("Authorization")).toBe("Bearer synthetic-platform-token");
+    expect(request?.headers.get("api_access_token")).toBeNull();
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({ request_accepted: true, deletion_confirmed: false, http_status: 200 });
+    expect(JSON.stringify(result)).toMatch(/does not confirm/);
   });
 
   it("marks tool failures as MCP errors and replaces thrown details with a safe message", async () => {

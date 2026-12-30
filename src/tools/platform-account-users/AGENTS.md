@@ -24,6 +24,6 @@ Família: platform. Módulo responsável exclusivamente pelas operações abaixo
 
 - Responsabilidade: Delete an Account User
 - Nome MCP proposto: `chatwoot_platform_delete_an_account_user`
-- Entrada: path account_id:integer*; sem body
+- Entrada: path account_id:integer*; query user_id:integer* (extensão confirmada no controller oficial v4.21.0, omitida no Swagger); confirmação MCP local confirm_delete:true; sem body
 - Respostas: 200 sem corpo/esquema declarado; 401 application/json: bad_request_error; 404 application/json: bad_request_error
-- Estado: blocked; the implementation returns an MCP error without sending DELETE because the contract has no target-user selector.
+- Estado: implemented; exige confirmação semântica, usa autenticação Platform e reporta HTTP 200 como pedido aceite sem afirmar que a associação existia ou foi removida.

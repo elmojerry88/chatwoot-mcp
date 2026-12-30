@@ -1,6 +1,6 @@
 # AGENTS.md — Delete an Account User
 
-**Estado MCP:** bloqueado de forma fechada. A ferramenta não executa DELETE porque o contrato v4.21.0 não identifica o utilizador alvo. Só reativar após documentação inequívoca do seletor e do efeito.
+**Estado MCP:** implementado com a extensão de contrato confirmada no controller oficial v4.21.0. O Swagger original abaixo permanece inalterado e omite o seletor; a ferramenta exige `user_id` positivo e confirmação explícita local antes de enviar DELETE usando autenticação Platform. Um HTTP 200 não confirma que a associação existia nem que foi removida.
 
 ## Contrato
 
@@ -10,7 +10,7 @@
 - Versão HTTP: V1, conforme a rota oficial
 - Responsabilidade: Delete an Account User
 - Fonte: [Swagger oficial do Chatwoot v4.21.0](https://github.com/chatwoot/chatwoot/blob/v4.21.0/swagger/swagger.json) e [documentação da família](https://developers.chatwoot.com/api-reference/introduction). Fonte estrutural MIT, atribuição a Chatwoot e contribuidores.
-- Estado MCP: pendente
+- Estado MCP: implementado; a extensão abaixo é separada dos parâmetros Swagger.
 - Ferramenta proposta: `chatwoot_platform_delete_an_account_user`
 - Destino: `src/tools/platform-account-users/delete-an-account-user/index.ts`
 - Segurança especificada: platformAppBearerAuth OU platformAppApiKey
@@ -43,6 +43,12 @@ Esquemas integrais dos parâmetros:
 ## Corpo do pedido
 
 Sem request body declarado.
+
+## Extensão de contrato verificada no controller oficial v4.21.0
+
+A rota oficial é uma collection DELETE: [`config/routes.rb` linhas 672–676](https://github.com/chatwoot/chatwoot/blob/v4.21.0/config/routes.rb#L672-L676). O controller obtém o alvo com `account_users.find_by(user_id: account_user_params[:user_id])`; `account_user_params` permite `user_id` e `role`: [`AccountUsersController`](https://github.com/chatwoot/chatwoot/blob/v4.21.0/app/controllers/platform/api/v1/account_users_controller.rb#L15-L35). A implementação envia apenas `user_id` como query Rails, sem inventar `role` ou body.
+
+O MCP requer `account_id`, `user_id` inteiro positivo e `confirm_delete: true`. `confirm_delete` é confirmação semântica local, nunca enviada ao Chatwoot. A autenticação é exclusivamente Platform App bearer. O controller responde `head :ok` mesmo quando o seletor não encontra registo; por isso, a resposta MCP informa que o pedido foi aceite (`request_accepted: true`) e mantém `deletion_confirmed: false`, sem declarar remoção efetiva.
 
 ## Respostas HTTP
 

@@ -80,12 +80,69 @@ describe("platform account user tools", () => {
     expect(JSON.stringify(result)).not.toContain("synthetic-token");
   });
 
-  it("blocks account-user deletion until the contract identifies a target", async () => {
-    const result = await deleteModule.deleteAnAccountUser({ account_id: 3, response_format: json });
+  it("requires a positive target user id and explicit destructive confirmation", () => {
+    const schema = deleteModule.DeleteAnAccountUserSchema;
+
+    expect(schema.safeParse({ account_id: 3, response_format: json }).success).toBe(false);
+    expect(schema.safeParse({ account_id: 3, user_id: 12, response_format: json }).success).toBe(false);
+    expect(schema.safeParse({ account_id: 3, user_id: 0, confirm_delete: true, response_format: json }).success).toBe(false);
+    expect(schema.safeParse({ account_id: 3, user_id: 12, confirm_delete: true, response_format: json }).success).toBe(true);
+  });
+
+  it("fails validation before calling the client if user_id is missing", async () => {
+    const result = await deleteModule.deleteAnAccountUser({
+      account_id: 3,
+      confirm_delete: true,
+      response_format: json,
+    } as never);
 
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toMatch(/does not identify.*account user/i);
+    expect(result.content[0]?.text).toMatch(/user_id.*positive integer/i);
     expect(mocks.DELETE).not.toHaveBeenCalled();
     expect(mocks.getPlatformApiClient).not.toHaveBeenCalled();
+  });
+
+  it("sends only the explicit target through the Platform client and reports 200 without claiming deletion", async () => {
+    const result = await deleteModule.deleteAnAccountUser({
+      account_id: 3,
+      user_id: 12,
+      confirm_delete: true,
+      response_format: json,
+    });
+
+    expect(mocks.DELETE).toHaveBeenCalledWith(
+      "/platform/api/v1/accounts/{account_id}/account_users",
+      { params: { path: { account_id: 3 }, query: { user_id: 12 } }, parseAs: "text" }
+    );
+    expect(mocks.getPlatformApiClient).toHaveBeenCalledOnce();
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({
+      account_id: 3,
+      user_id: 12,
+      request_accepted: true,
+      deletion_confirmed: false,
+      http_status: 200,
+    });
+    expect(result.content[0]?.text).toMatch(/does not confirm.*removed/i);
+  });
+
+  it.each([401, 404, 500])("returns HTTP %i as an MCP error without exposing response data", async (status) => {
+    mocks.DELETE.mockResolvedValueOnce({
+      data: undefined,
+      error: { message: "synthetic-secret-token" },
+      response: new Response("synthetic-secret-token", { status }),
+    });
+
+    const result = await deleteModule.deleteAnAccountUser({
+      account_id: 3,
+      user_id: 12,
+      confirm_delete: true,
+      response_format: json,
+    });
+
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result)).not.toContain("synthetic-secret-token");
+    expect(result.content[0]?.text).toMatch(/^Error:/);
+    expect(result.content[0]?.text).toMatch(status === 401 ? /authentication failed/i : status === 404 ? /not found/i : /server error/i);
   });
 });
