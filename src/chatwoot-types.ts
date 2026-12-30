@@ -215,6 +215,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/platform/api/v1/users/{id}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the user on the platform */
+                id: components["parameters"]["platform_user_id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get User Access Token
+         * @description Get the access token of a user
+         */
+        post: operations["post-user-token"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/api/v1/inboxes/{inbox_identifier}": {
         parameters: {
             query?: never;
@@ -292,7 +315,10 @@ export interface paths {
     };
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}/conversations": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -321,7 +347,10 @@ export interface paths {
     };
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}/conversations/{conversation_id}": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -348,7 +377,10 @@ export interface paths {
     };
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}/conversations/{conversation_id}/toggle_status": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -375,7 +407,10 @@ export interface paths {
     };
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}/conversations/{conversation_id}/toggle_typing": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -402,7 +437,10 @@ export interface paths {
     };
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}/conversations/{conversation_id}/update_last_seen": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -417,8 +455,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Update last seen
-         * @description Updates the last seen time of the contact in a conversation
+         * Update last seen and mark messages read
+         * @description Updates the contact's last seen time for the conversation and marks agent messages
+         *     sent before that time as read. Use this to send read receipts from a custom client
+         *     built on the API channel, so agents can see when the contact has read their messages.
          */
         post: operations["update-last-seen"];
         delete?: never;
@@ -429,7 +469,10 @@ export interface paths {
     };
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}/conversations/{conversation_id}/messages": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -445,7 +488,7 @@ export interface paths {
          * List all messages
          * @description List all messages in the conversation
          */
-        get: operations["list-all-converation-messages"];
+        get: operations["list-all-conversation-messages"];
         put?: never;
         /**
          * Create a message
@@ -460,7 +503,10 @@ export interface paths {
     };
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}/conversations/{conversation_id}/messages/{message_id}": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -510,7 +556,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/accounts/{id}": {
+    "/api/v1/accounts/{account_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -686,7 +732,7 @@ export interface paths {
         };
         /**
          * List all Canned Responses in an Account
-         * @description Get Details of Canned Responses in an Account
+         * @description Get the shared Canned Responses in an Account and the personal ones of the authenticated user
          */
         get: operations["get-account-canned-response"];
         put?: never;
@@ -919,6 +965,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounts/{account_id}/contacts/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue a contact export from Contacts
+         * @description The existing Contacts endpoint returns an empty success response. The export appears in the account export history.
+         */
+        post: operations["contactExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/{account_id}/contacts/filter": {
         parameters: {
             query?: never;
@@ -971,6 +1037,153 @@ export interface paths {
          * @description Get List of contactable Inboxes
          */
         get: operations["contactableInboxesGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/data_exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List data exports
+         * @description List authorized entries. The active filter also reports account-wide capacity across both types.
+         */
+        get: operations["dataExportList"];
+        put?: never;
+        /**
+         * Create a data export
+         * @description Queue a private file. Contacts accept the existing flat body or defaults. Conversation exports require an administrator with Reports enabled.
+         */
+        post: operations["contactExportCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/data_exports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview conversation export
+         * @description Read up to five matching conversations with the chosen columns. Full message history affects the file format.
+         */
+        post: operations["conversationExportPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/data_exports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * View a data export
+         * @description Retrieve status, record counts, download availability and expiry.
+         */
+        get: operations["dataExportShow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/data_exports/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry a failed or stalled export
+         * @description Re-evaluate the saved criteria on a new attempt of the same entry.
+         */
+        post: operations["dataExportRetry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/data_exports/{id}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a previous contact export again
+         * @deprecated
+         * @description Creates a new contact export using the saved selection. Migrate to POST /api/v1/accounts/{account_id}/data_exports with the previous entry's export_options.
+         */
+        post: operations["dataExportRerun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/data_exports/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Download an export
+         * @description Get a private attachment URL valid for at most five minutes and capped at file expiry.
+         */
+        get: operations["dataExportDownload"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1093,19 +1306,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/accounts/{account_id}/portals/{id}": {
+    "/api/v1/accounts/{account_id}/portals/{portal_slug}": {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
-                /** @description The slug identifier of the portal */
-                id: components["parameters"]["portal_id"];
+                /**
+                 * @description The slug of the portal. The numeric portal ID is not accepted.
+                 * @example handbook
+                 */
+                portal_slug: components["parameters"]["portal_slug"];
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get a portal details
+         * @description Get the details of a portal in the account
+         */
+        get: operations["get-details-of-a-single-portal"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1118,15 +1338,18 @@ export interface paths {
         patch: operations["update-portal-to-account"];
         trace?: never;
     };
-    "/api/v1/accounts/{account_id}/portals/{id}/categories": {
+    "/api/v1/accounts/{account_id}/portals/{portal_slug}/categories": {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
-                /** @description The slug identifier of the portal */
-                id: components["parameters"]["portal_id"];
+                /**
+                 * @description The slug of the portal. The numeric portal ID is not accepted.
+                 * @example handbook
+                 */
+                portal_slug: components["parameters"]["portal_slug"];
             };
             cookie?: never;
         };
@@ -1143,15 +1366,18 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/accounts/{account_id}/portals/{id}/articles": {
+    "/api/v1/accounts/{account_id}/portals/{portal_slug}/articles": {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
-                /** @description The slug identifier of the portal */
-                id: components["parameters"]["portal_id"];
+                /**
+                 * @description The slug of the portal. The numeric portal ID is not accepted.
+                 * @example handbook
+                 */
+                portal_slug: components["parameters"]["portal_slug"];
             };
             cookie?: never;
         };
@@ -1327,6 +1553,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounts/{account_id}/conversations/{conversation_id}/toggle_typing_status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description The numeric ID of the conversation */
+                conversation_id: components["parameters"]["conversation_id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Toggle Typing Status
+         * @description Toggles the typing status for a conversation.
+         */
+        post: operations["toggle-typing-status-of-a-conversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/conversations/{conversation_id}/update_last_seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description The numeric ID of the conversation */
+                conversation_id: components["parameters"]["conversation_id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Last Seen
+         * @description Updates the last seen of the conversation so that conversations will have the bubbles in the agents screen
+         */
+        post: operations["conversationUpdateLastSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/{account_id}/conversations/{conversation_id}/custom_attributes": {
         parameters: {
             query?: never;
@@ -1346,6 +1622,31 @@ export interface paths {
          * @description Updates the custom attributes of a conversation
          */
         post: operations["update-custom-attributes-of-a-conversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/conversations/{conversation_id}/destroy_custom_attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description The numeric ID of the conversation */
+                conversation_id: components["parameters"]["conversation_id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Destroy Custom Attributes
+         * @description Removes the given custom attribute keys from a conversation
+         */
+        post: operations["destroy-custom-attributes-of-a-conversation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1431,6 +1732,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounts/{account_id}/branded_email_layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get account branded email layout
+         * @description Get the account-scoped Liquid HTML layout used as the fallback for branded email replies.
+         */
+        get: operations["getAccountBrandedEmailLayout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update account branded email layout
+         * @description Update or clear the account-scoped Liquid HTML layout used as the fallback for branded email replies.
+         */
+        patch: operations["updateAccountBrandedEmailLayout"];
+        trace?: never;
+    };
     "/api/v1/accounts/{account_id}/inboxes": {
         parameters: {
             query?: never;
@@ -1443,42 +1768,6 @@ export interface paths {
          * @description List all inboxes available in the current account
          */
         get: operations["listAllInboxes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/accounts/{account_id}/inboxes/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get an inbox
-         * @description Get an inbox available in the current account
-         */
-        get: operations["GetInbox"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/accounts/{account_id}/inboxes/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
         put?: never;
         /**
          * Create an inbox
@@ -1498,7 +1787,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get an inbox
+         * @description Get an inbox available in the current account
+         */
+        get: operations["GetInbox"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1509,6 +1802,26 @@ export interface paths {
          * @description Update an existing inbox
          */
         patch: operations["updateInbox"];
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/inboxes/{id}/message_templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List WhatsApp message templates
+         * @description List the cached message templates available for a native or Twilio WhatsApp inbox
+         */
+        get: operations["listWhatsappMessageTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/accounts/{account_id}/inboxes/{id}/agent_bot": {
@@ -1607,6 +1920,66 @@ export interface paths {
         patch: operations["update-agents-in-inbox"];
         trace?: never;
     };
+    "/api/v1/accounts/{account_id}/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List all labels
+         * @description List all labels available in the current account
+         */
+        get: operations["list-all-labels"];
+        put?: never;
+        /**
+         * Create a label
+         * @description Create a label in the account
+         */
+        post: operations["create-a-label"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/labels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description ID of the label */
+                id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a label
+         * @description Get the details of a label in the account
+         */
+        get: operations["get-details-of-a-single-label"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a label
+         * @description Delete a label from the account
+         */
+        delete: operations["delete-a-label"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a label
+         * @description Update a label's attributes
+         */
+        patch: operations["update-a-label"];
+        trace?: never;
+    };
     "/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages": {
         parameters: {
             query?: never;
@@ -1629,10 +2002,47 @@ export interface paths {
          * Create New Message
          * @description Create a new message in the conversation.
          *
+         *     Use `application/json` for text messages and `multipart/form-data` when the
+         *     message includes file attachments.
+         *
+         *     ### Multipart attachment request
+         *
+         *     Send files with the `attachments[]` form field. `curl -F` sets the
+         *     `multipart/form-data` content type and boundary automatically.
+         *
+         *     ```bash
+         *     curl -X POST "https://app.chatwoot.com/api/v1/accounts/{account_id}/conversations/{conversation_id}/messages" \
+         *       -H "Authorization: Bearer <your-api-token>" \
+         *       -F "content=Here is the screenshot" \
+         *       -F "message_type=outgoing" \
+         *       -F "private=false" \
+         *       -F "attachments[]=@/path/to/screenshot.png"
+         *     ```
+         *
+         *     ### Replying to a message
+         *
+         *     Set `content_attributes.in_reply_to` to a Chatwoot message ID in this conversation,
+         *     or `content_attributes.in_reply_to_external_id` to its `source_id`.
+         *     Chatwoot resolves the other reference and displays the quoted message.
+         *
+         *     ```json
+         *     {
+         *       "content": "Yes, that one is in stock",
+         *       "content_attributes": {
+         *         "in_reply_to_external_id": "external-message-123"
+         *       }
+         *     }
+         *     ```
+         *
          *     ## WhatsApp Template Messages
          *
          *     For WhatsApp channels, you can send structured template messages using the `template_params` field.
          *     Templates must be pre-approved in WhatsApp Business Manager.
+         *
+         *     By default, `content` is treated as the already-rendered transcript text for
+         *     compatibility with existing API and mobile clients. To submit the original
+         *     template body instead, set `template_params.content_mode` to `raw_template`;
+         *     Chatwoot will substitute `processed_params.body` before saving the transcript.
          *
          *     ### Example Templates
          *
@@ -1709,7 +2119,20 @@ export interface paths {
         delete: operations["delete-a-message"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update message status
+         * @description Updates the delivery status of a single message. Available only for messages in
+         *     API channel inboxes, where your own system is responsible for delivering messages
+         *     and reporting what happened. Use this to push `sent`, `delivered`, and `read`
+         *     receipts into Chatwoot, for example, to mark an agent's message as read when the
+         *     end user views it in your client, so the agent sees the read indicator on the
+         *     message.
+         *
+         *     A message already marked `read` cannot be moved back to `delivered`. When
+         *     reporting a failure, include `external_error` with the reason, which is shown to
+         *     the agent along with the failed indicator.
+         */
+        patch: operations["update-message-status"];
         trace?: never;
     };
     "/api/v1/accounts/{account_id}/integrations/apps": {
@@ -1791,7 +2214,11 @@ export interface paths {
          * @description Get the user profile details
          */
         get: operations["fetchProfile"];
-        put?: never;
+        /**
+         * Update user profile
+         * @description Update the user profile details
+         */
+        put: operations["updateProfile"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2104,6 +2531,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/accounts/{account_id}/reports/conversations_summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Download aggregate conversation metrics as CSV
+         * @deprecated
+         * @description Use GET /api/v2/accounts/{account_id}/reports/summary with type=account for the aggregate metrics in JSON.
+         */
+        get: operations["downloadConversationSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/accounts/{account_id}/reports/conversations": {
         parameters: {
             query: {
@@ -2165,8 +2616,6 @@ export interface paths {
                 since?: string;
                 /** @description The timestamp from where report should stop (Unix timestamp). */
                 until?: string;
-                /** @description Whether to filter by business hours. */
-                business_hours?: boolean;
             };
             header?: never;
             path: {
@@ -2183,6 +2632,200 @@ export interface paths {
          *     **Note:** This API endpoint is available only in Chatwoot version 4.10.0 and above. The date range is limited to a maximum of 6 months.
          */
         get: operations["get-channel-summary-report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/accounts/{account_id}/summary_reports/inbox": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Whether to calculate metrics using business hours only. */
+                business_hours?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get conversation statistics grouped by inbox
+         * @description Get conversation statistics grouped by inbox for a given date range.
+         *     Returns metrics for each inbox including conversation counts, resolution counts,
+         *     average first response time, average resolution time, and average reply time.
+         */
+        get: operations["get-inbox-summary-report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/accounts/{account_id}/summary_reports/agent": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Whether to calculate metrics using business hours only. */
+                business_hours?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get conversation statistics grouped by agent
+         * @description Get conversation statistics grouped by agent for a given date range.
+         *     Returns metrics for each agent including conversation counts, resolution counts,
+         *     average first response time, average resolution time, and average reply time.
+         */
+        get: operations["get-agent-summary-report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/accounts/{account_id}/summary_reports/team": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Whether to calculate metrics using business hours only. */
+                business_hours?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get conversation statistics grouped by team
+         * @description Get conversation statistics grouped by team for a given date range.
+         *     Returns metrics for each team including conversation counts, resolution counts,
+         *     average first response time, average resolution time, and average reply time.
+         */
+        get: operations["get-team-summary-report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/accounts/{account_id}/reports/first_response_time_distribution": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get first response time distribution by channel
+         * @description Get the distribution of first response times grouped by channel type.
+         *     Returns conversation counts in different time buckets (0-1h, 1-4h, 4-8h, 8-24h, 24h+) for each channel type.
+         *
+         *     **Note:** This API endpoint is available only in Chatwoot version 4.11.0 and above.
+         */
+        get: operations["get-first-response-time-distribution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/accounts/{account_id}/reports/inbox_label_matrix": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Filter by specific inbox IDs. */
+                inbox_ids?: number[];
+                /** @description Filter by specific label IDs. */
+                label_ids?: number[];
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get inbox-label matrix report
+         * @description Get a matrix showing the count of conversations for each inbox-label combination.
+         *     Returns a list of inboxes, labels, and a 2D matrix where each cell contains the count of conversations
+         *     in a specific inbox that have a specific label applied.
+         *
+         *     **Note:** This API endpoint is available only in Chatwoot version 4.11.0 and above.
+         */
+        get: operations["get-inbox-label-matrix"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/accounts/{account_id}/reports/outgoing_messages_count": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Get outgoing messages count grouped by entity
+         * @description Get the count of outgoing messages grouped by a specified entity (agent, team, inbox, or label).
+         *     When grouped by agent, messages sent by bots (AgentBot, Captain::Assistant) are excluded.
+         *
+         *     **Note:** This API endpoint is available only in Chatwoot version 4.11.0 and above.
+         */
+        get: operations["get-outgoing-messages-count"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2216,6 +2859,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounts/{account_id}/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List campaigns
+         * @description List all campaigns in the account. The response is an unpaginated array. Requires an account administrator and API access enabled for the account.
+         */
+        get: operations["list-campaigns"];
+        put?: never;
+        /**
+         * Create a campaign
+         * @description Create a campaign. For a supported messaging inbox, provide scheduled_at to schedule a one-off campaign; omitting it makes the campaign eligible for the next scheduler run. Website campaigns use trigger_rules instead. Channel-specific campaign availability and requirements still apply. One-off campaigns require at least one audience label for delivery. WhatsApp campaigns also require template_params with the selected template name, language, and any variable values. A successful creation response does not confirm delivery. Requires an account administrator and API access enabled for the account.
+         */
+        post: operations["create-campaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{account_id}/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description Account-scoped campaign ID returned by the campaign API. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        /**
+         * Get a campaign
+         * @description Retrieve a campaign using its account-scoped ID. Requires an account administrator and API access enabled for the account.
+         */
+        get: operations["get-campaign"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a campaign
+         * @description Delete a campaign from the account. Requires an account administrator and API access enabled for the account.
+         */
+        delete: operations["delete-campaign"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a campaign
+         * @description Update campaign fields, including scheduled_at to reschedule an active one-off campaign. Completed campaigns cannot be updated. Requires an account administrator and API access enabled for the account.
+         */
+        patch: operations["update-campaign"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2235,17 +2938,35 @@ export interface components {
         };
         canned_response: {
             /** @description ID of the canned response */
-            id?: number;
+            id: number;
             /** @description Account Id */
-            account_id?: number;
+            account_id: number;
             /** @description Short Code for quick access of the canned response */
-            short_code?: string;
+            short_code: string;
             /** @description Message content for canned response */
-            content?: string;
+            content: string;
+            /**
+             * @description Whether the canned response is shared with the account or personal to the user
+             * @enum {string}
+             */
+            visibility: "shared" | "personal";
             /** @description The date and time when the canned response was created */
-            created_at?: string;
+            created_at: string;
             /** @description The date and time when the canned response was updated */
-            updated_at?: string;
+            updated_at: string;
+            /** @description Files attached to the canned response */
+            files: {
+                /** @description Signed id of the file */
+                signed_id: string;
+                /** @description Name of the file */
+                filename: string;
+                /** @description MIME type of the file */
+                content_type: string;
+                /** @description Size of the file in bytes */
+                byte_size: number;
+                /** @description URL to access the file */
+                file_url: string;
+            }[];
         };
         custom_attribute: {
             /** @description Identifier */
@@ -2485,7 +3206,7 @@ export interface components {
             /** @description Whether the conversation is muted */
             muted?: boolean;
             /** @description The time at which the conversation will be unmuted */
-            snoozed_until?: number;
+            snoozed_until?: number | null;
             /**
              * @description The status of the conversation
              * @enum {string}
@@ -2496,20 +3217,23 @@ export interface components {
             /** @description The time at which conversation was updated */
             updated_at?: number;
             /** @description The time at which conversation was created */
-            timestamp?: string;
+            timestamp?: number;
             /** @description The time at which the first reply was created */
-            first_reply_created_at?: number;
+            first_reply_created_at?: number | null;
             /** @description The number of unread messages */
             unread_count?: number;
-            last_non_activity_message?: components["schemas"]["message"];
+            /** @description The last non activity message */
+            last_non_activity_message?: components["schemas"]["message"] | null;
+            /** @description Unix timestamp of the most recent public, non-activity message. */
+            last_message_at?: number | null;
             /** @description The last activity at of the conversation */
             last_activity_at?: number;
             /** @description The priority of the conversation */
-            priority?: string;
+            priority?: string | null;
             /** @description The time at which the conversation was waiting */
-            waiting_since?: number;
+            waiting_since?: number | null;
             /** @description The ID of the SLA policy */
-            sla_policy_id?: number;
+            sla_policy_id?: number | null;
             /** @description The applied SLA */
             applied_sla?: Record<string, never>;
             sla_events?: Record<string, never>[];
@@ -2529,46 +3253,46 @@ export interface components {
              * @description The type of the message
              * @enum {integer}
              */
-            message_type?: 0 | 1 | 2;
+            message_type?: 0 | 1 | 2 | 3;
             /** @description The time at which message was created */
             created_at?: number;
             /** @description The time at which message was updated */
-            updated_at?: number;
+            updated_at?: number | string;
             /** @description The flags which shows whether the message is private or not */
             private?: boolean;
             /**
              * @description The status of the message
-             * @enum {string}
+             * @enum {string|null}
              */
-            status?: "sent" | "delivered" | "read" | "failed";
+            status?: "sent" | "delivered" | "read" | "failed" | null;
             /** @description The source ID of the message */
-            source_id?: string;
+            source_id?: string | null;
             /**
              * @description The type of the template message
-             * @enum {string}
+             * @enum {string|null}
              */
-            content_type?: "text" | "input_select" | "cards" | "form";
+            content_type?: "text" | "input_text" | "input_textarea" | "input_email" | "input_select" | "cards" | "form" | "article" | "incoming_email" | "input_csat" | "integrations" | "sticker" | "voice_call" | null;
             /** @description The content attributes for each content_type */
             content_attributes?: Record<string, never>;
             /**
              * @description The type of the sender
-             * @enum {string}
+             * @enum {string|null}
              */
-            sender_type?: "contact" | "agent" | "agent_bot";
+            sender_type?: "Contact" | "User" | "AgentBot" | "Captain::Assistant" | null;
             /** @description The ID of the sender */
-            sender_id?: number;
+            sender_id?: number | null;
             /** @description The external source IDs of the message */
             external_source_ids?: Record<string, never>;
             /** @description The additional attributes of the message */
             additional_attributes?: Record<string, never>;
             /** @description The processed message content */
-            processed_message_content?: string;
+            processed_message_content?: string | null;
             /** @description The sentiment of the message */
-            sentiment?: Record<string, never>;
+            sentiment?: Record<string, never> | null;
             /** @description The conversation object */
-            conversation?: Record<string, never>;
+            conversation?: Record<string, never> | null;
             /** @description The file object attached to the image */
-            attachment?: Record<string, never>;
+            attachment?: Record<string, never> | null;
             /** @description User/Agent/AgentBot object */
             sender?: Record<string, never>;
         };
@@ -2583,7 +3307,7 @@ export interface components {
             message_signature?: string | null;
             email?: string;
             hmac_identifier?: string;
-            inviter_id?: number;
+            inviter_id?: number | null;
             name?: string;
             provider?: string;
             pubsub_token?: string;
@@ -2599,7 +3323,7 @@ export interface components {
                 name?: string;
                 status?: string;
                 /** Format: date-time */
-                active_at?: string;
+                active_at?: string | null;
                 /** @enum {string} */
                 role?: "administrator" | "agent";
                 permissions?: string[];
@@ -2614,11 +3338,11 @@ export interface components {
             id?: number;
             account_id?: number;
             /**
-             * @description The availability status of the agent computed by Chatwoot.
+             * @description The effective availability status of the agent, derived from the configured availability, auto-offline setting, and current presence. To update an agent's configured availability, use the availability field in create or update requests.
              * @enum {string}
              */
-            availability_status?: "available" | "busy" | "offline";
-            /** @description Whether the availability status of agent is configured to go offline automatically when away. */
+            readonly availability_status?: "online" | "busy" | "offline";
+            /** @description Whether the agent is automatically marked offline when they are away. */
             auto_offline?: boolean;
             /** @description Whether the agent has confirmed their email address. */
             confirmed?: boolean;
@@ -2636,7 +3360,7 @@ export interface components {
             /** @description The thumbnail of the agent */
             thumbnail?: string;
             /** @description The custom role id of the agent */
-            custom_role_id?: number;
+            custom_role_id?: number | null;
         };
         inbox: {
             /** @description ID of the inbox */
@@ -2644,27 +3368,45 @@ export interface components {
             /** @description The name of the inbox */
             name?: string;
             /** @description Website URL */
-            website_url?: string;
+            website_url?: string | null;
+            /** @description Facebook Page ID associated with the inbox */
+            page_id?: string | null;
+            /** @description Instagram account ID associated with the inbox */
+            instagram_id?: string | null;
+            /** @description TikTok business ID associated with the inbox */
+            business_id?: string | null;
+            /** @description Provider username or page name associated with the social inbox */
+            provider_name?: string | null;
+            /** @description X profile ID associated with the inbox */
+            profile_id?: string | null;
+            /** @description LINE channel ID associated with the inbox */
+            line_channel_id?: string | null;
+            /** @description Email address associated with the inbox */
+            email?: string | null;
+            /** @description Telegram bot name associated with the inbox */
+            bot_name?: string | null;
+            /** @description Public identifier associated with an API inbox */
+            inbox_identifier?: string | null;
             /** @description The type of the inbox */
             channel_type?: string;
             /** @description The avatar image of the inbox */
             avatar_url?: string;
             /** @description Widget Color used for customization of the widget */
-            widget_color?: string;
+            widget_color?: string | null;
             /** @description Website Token */
-            website_token?: string;
+            website_token?: string | null;
             /** @description The flag which shows whether Auto Assignment is enabled or not */
             enable_auto_assignment?: boolean;
             /** @description Script used to load the website widget */
-            web_widget_script?: string;
+            web_widget_script?: string | null;
             /** @description Welcome title to be displayed on the widget */
-            welcome_title?: string;
+            welcome_title?: string | null;
             /** @description Welcome tagline to be displayed on the widget */
-            welcome_tagline?: string;
+            welcome_tagline?: string | null;
             /** @description The flag which shows whether greeting is enabled */
             greeting_enabled?: boolean;
             /** @description A greeting message when the user starts the conversation */
-            greeting_message?: string;
+            greeting_message?: string | null;
             /** @description ID of the channel this inbox belongs to */
             channel_id?: number;
             /** @description The flag which shows whether working hours feature is enabled */
@@ -2676,7 +3418,7 @@ export interface components {
             /** @description Configuration settings for auto assignment */
             auto_assignment_config?: Record<string, never>;
             /** @description Message to show when agents are out of office */
-            out_of_office_message?: string;
+            out_of_office_message?: string | null;
             /** @description Configuration for working hours of the inbox */
             working_hours?: {
                 /** @description Day of the week (0-6, where 0 is Sunday) */
@@ -2684,20 +3426,20 @@ export interface components {
                 /** @description Whether the inbox is closed for the entire day */
                 closed_all_day?: boolean;
                 /** @description Hour when inbox opens (0-23) */
-                open_hour?: number;
+                open_hour?: number | null;
                 /** @description Minutes of the hour when inbox opens (0-59) */
-                open_minutes?: number;
+                open_minutes?: number | null;
                 /** @description Hour when inbox closes (0-23) */
-                close_hour?: number;
+                close_hour?: number | null;
                 /** @description Minutes of the hour when inbox closes (0-59) */
-                close_minutes?: number;
+                close_minutes?: number | null;
                 /** @description Whether the inbox is open for the entire day */
                 open_all_day?: boolean;
             }[];
             /** @description Timezone configuration for the inbox */
             timezone?: string;
             /** @description Webhook URL for callbacks */
-            callback_webhook_url?: string;
+            callback_webhook_url?: string | null;
             /** @description Whether to allow messages after a conversation is resolved */
             allow_messages_after_resolved?: boolean;
             /** @description Whether to lock a contact to a single conversation */
@@ -2705,21 +3447,30 @@ export interface components {
             /** @description Type of sender name to display (e.g., friendly) */
             sender_name_type?: string;
             /** @description Business name associated with the inbox */
-            business_name?: string;
+            business_name?: string | null;
+            /** @description Liquid HTML layout for branded email replies. Available to administrators for Email inbox show/update responses. */
+            branded_email_layout?: string | null;
             /** @description Whether HMAC verification is mandatory */
-            hmac_mandatory?: boolean;
+            hmac_mandatory?: boolean | null;
             /** @description Selected feature flags for the inbox */
-            selected_feature_flags?: Record<string, never>;
+            selected_feature_flags?: string[] | null;
             /** @description Expected reply time */
-            reply_time?: string;
+            reply_time?: string | null;
             /** @description Messaging service SID for SMS providers */
-            messaging_service_sid?: string;
+            messaging_service_sid?: string | null;
             /** @description Phone number associated with the inbox */
-            phone_number?: string;
+            phone_number?: string | null;
             /** @description Medium of communication (e.g., sms, email) */
             medium?: string;
             /** @description Provider of the channel */
-            provider?: string;
+            provider?: string | null;
+        };
+        branded_email_layout: {
+            /**
+             * @description Account-scoped Liquid HTML layout for branded email replies.
+             * @example <html><body>{{ content_for_layout }}</body></html>
+             */
+            branded_email_layout?: string | null;
         };
         inbox_contact: {
             /** @description ID of the inbox */
@@ -2798,7 +3549,9 @@ export interface components {
             /** @description The name of the webhook */
             name?: string;
             /** @description The list of subscribed events */
-            subscriptions?: ("conversation_created" | "conversation_status_changed" | "conversation_updated" | "contact_created" | "contact_updated" | "message_created" | "message_updated" | "webwidget_triggered")[];
+            subscriptions?: ("conversation_created" | "conversation_status_changed" | "conversation_updated" | "contact_created" | "contact_updated" | "message_created" | "message_updated" | "webwidget_triggered" | "conversation_typing_on" | "conversation_typing_off" | "article_created" | "article_updated" | "article_deleted")[];
+            /** @description Secret used to sign webhook requests. Signed webhook deliveries include `X-Chatwoot-Timestamp` and `X-Chatwoot-Signature`; the signature is `sha256=` followed by the HMAC-SHA256 of `{timestamp}.{raw_request_body}` using this secret. Deliveries also include `X-Chatwoot-Delivery` when a delivery id is available. */
+            secret?: string | null;
             /** @description The id of the account which the webhook object belongs to */
             account_id?: number;
         };
@@ -2834,7 +3587,7 @@ export interface components {
             /** @description Cache keys for the account */
             cache_keys?: Record<string, never>;
             /** @description Enabled features for the account */
-            features?: string[];
+            features?: Record<string, never>;
             /** @description Account settings */
             settings?: {
                 /** @description Auto resolve conversations after specified minutes */
@@ -2847,16 +3600,16 @@ export interface components {
             /** @description Custom attributes of the account */
             custom_attributes?: {
                 /** @description Subscription plan name */
-                plan_name?: string;
+                plan_name?: string | null;
                 /** @description Subscribed quantity */
-                subscribed_quantity?: number;
+                subscribed_quantity?: number | null;
                 /** @description Subscription status */
-                subscription_status?: string;
+                subscription_status?: string | null;
                 /**
                  * Format: date
                  * @description Subscription end date
                  */
-                subscription_ends_on?: string;
+                subscription_ends_on?: string | null;
                 /** @description Industry type */
                 industry?: string;
                 /** @description Company size */
@@ -2881,7 +3634,7 @@ export interface components {
              * @description Latest version of Chatwoot available
              * @example 3.0.0
              */
-            latest_chatwoot_version?: string;
+            latest_chatwoot_version?: string | null;
             /** @description List of subscribed enterprise features (if enterprise edition is enabled) */
             subscribed_features?: string[];
         };
@@ -2906,13 +3659,29 @@ export interface components {
             /** @description The name of the team */
             name?: string;
             /** @description The description about the team */
-            description?: string;
+            description?: string | null;
             /** @description If this setting is turned on, the system would automatically assign the conversation to an agent in the team while assigning the conversation to a team */
             allow_auto_assign?: boolean;
+            /** @description An emoji or icon shown next to the team */
+            icon?: string;
+            /** @description The color used for the team icon */
+            icon_color?: string;
             /** @description The ID of the account with the team is a part of */
             account_id?: number;
             /** @description This field shows whether the current user is a part of the team */
             is_member?: boolean;
+        };
+        label: {
+            /** @description The ID of the label */
+            id?: number;
+            /** @description The title of the label */
+            title?: string;
+            /** @description The description of the label */
+            description?: string;
+            /** @description Hex color code for the label */
+            color?: string;
+            /** @description Whether the label should appear in the sidebar */
+            show_on_sidebar?: boolean;
         };
         integrations_app: {
             /** @description The ID of the integration */
@@ -2953,8 +3722,8 @@ export interface components {
             auditable_id?: number;
             /** @description The type of the audited object (e.g., Conversation, Contact, User) */
             auditable_type?: string;
-            /** @description The audited object data */
-            auditable?: Record<string, never>;
+            /** @description The audited object data. Null for message deletion entries, which are served without the message payload. */
+            auditable?: Record<string, never> | null;
             /** @description The ID of the associated object (typically the account ID) */
             associated_id?: number;
             /** @description The type of the associated object */
@@ -2980,50 +3749,182 @@ export interface components {
             request_uuid?: string;
             /** @description Unix timestamp when the audit log entry was created */
             created_at?: number;
-            /** @description IP address from which the action was performed */
+            /** @description IP address from which the action was performed. Masked to the network portion (for example 203.0.113.x) unless the account has the audit_log_ip_address feature enabled, in which case the full address is returned. */
             remote_address?: string | null;
+            /** @description City and country resolved from remote_address, present only when the account has the ip_lookup feature enabled and the address has been resolved. Omitted when the account returns full IP addresses. */
+            location?: string | null;
         };
         public_contact: {
             /** @description Id of the contact */
             id?: number;
             /** @description The session identifier of the contact */
             source_id?: string;
-            /** @description Name of the contact */
-            name?: string;
+            /** @description Name of the contact when available */
+            name?: string | null;
             /** @description Email of the contact */
-            email?: string;
+            email?: string | null;
+            /** @description Phone number of the contact */
+            phone_number?: string | null;
             /** @description The token to be used to connect to chatwoot websocket */
             pubsub_token?: string;
+        };
+        /** @description Full serialized contact record returned when the public API renders a Contact model directly. */
+        public_contact_record: {
+            /** @description Id of the contact */
+            id?: number;
+            /** @description Name of the contact when available */
+            name?: string | null;
+            /** @description Email of the contact */
+            email?: string | null;
+            /** @description Phone number of the contact */
+            phone_number?: string | null;
+            /** @description Identifier of the contact */
+            identifier?: string | null;
+            /** @description Whether the contact is blocked */
+            blocked?: boolean;
+            /** @description Additional attributes of the contact when present */
+            additional_attributes?: Record<string, never> | null;
+            /** @description Custom attributes of the contact when present */
+            custom_attributes?: Record<string, never> | null;
+            /** @description Contact type of the contact when available */
+            contact_type?: string | null;
+            /** @description Country code of the contact */
+            country_code?: string | null;
+            /** @description Last activity timestamp of the contact in ISO 8601 format */
+            last_activity_at?: string | null;
+            /** @description Created timestamp of the contact in ISO 8601 format */
+            created_at?: string | null;
+            /** @description Updated timestamp of the contact in ISO 8601 format */
+            updated_at?: string | null;
+            /** @description Last name of the contact */
+            last_name?: string | null;
+            /** @description Middle name of the contact */
+            middle_name?: string | null;
+            /** @description Location of the contact */
+            location?: string | null;
+            /** @description Account id of the contact */
+            account_id?: number;
+            /** @description Company id of the contact */
+            company_id?: number | null;
+            /** @description Labels applied to the contact */
+            label_list?: string[];
+        } & {
+            [key: string]: unknown;
         };
         public_conversation: {
             /** @description Id of the conversation */
             id?: number;
+            /** @description UUID of the conversation */
+            uuid?: string;
             /** @description The inbox id of the conversation */
-            inbox_id?: string;
+            inbox_id?: number;
+            /** @description Timestamp of when the contact last seen the conversation (Unix timestamp) */
+            contact_last_seen_at?: number;
+            /**
+             * @description The status of the conversation
+             * @enum {string}
+             */
+            status?: "open" | "resolved" | "pending" | "snoozed";
+            /** @description Timestamp of when the agent last seen the conversation (Unix timestamp) */
+            agent_last_seen_at?: number;
             /** @description Messages in the conversation */
-            messages?: components["schemas"]["message"][];
-            /** @description The contact information associated to the conversation */
-            contact?: Record<string, never>;
+            messages?: components["schemas"]["public_message"][];
+            contact?: components["schemas"]["public_contact_record"];
         };
         public_message: {
             /** @description Id of the message */
-            id?: string;
-            /** @description Text content of the message */
-            content?: string;
-            /** @description Denotes the message type */
-            message_type?: string;
+            id?: number;
+            /** @description Text content of the message. Can be null for attachment-only messages. */
+            content?: string | null;
+            /** @description Denotes the message type. Possible values: 0 (incoming), 1 (outgoing), 2 (activity), 3 (template) */
+            message_type?: number;
             /** @description Content type of the message */
             content_type?: string;
             /** @description Additional content attributes of the message */
-            content_attributes?: string;
-            /** @description Created at time stamp of the message */
-            created_at?: string;
-            /** @description Conversation Id of the message */
-            conversation_id?: string;
+            content_attributes?: Record<string, never>;
+            /** @description Created at Unix timestamp of the message */
+            created_at?: number;
+            /** @description Display Id of the conversation the message belongs to */
+            conversation_id?: number;
             /** @description Attachments if any */
-            attachments?: Record<string, never>[];
-            /** @description Details of the sender */
-            sender?: Record<string, never>;
+            attachments?: components["schemas"]["public_message_attachment"][];
+            sender?: components["schemas"]["public_message_sender"];
+        };
+        /** @description Attachment payload. Available fields vary by attachment file_type. */
+        public_message_attachment: {
+            /** @description Id of the attachment */
+            id?: number;
+            /** @description Id of the parent message */
+            message_id?: number;
+            /**
+             * @description Type of the attached file
+             * @enum {string}
+             */
+            file_type?: "image" | "audio" | "video" | "file" | "location" | "fallback" | "share" | "story_mention" | "contact" | "ig_reel" | "ig_post" | "ig_story" | "embed";
+            /** @description Id of the account */
+            account_id?: number;
+            /** @description File extension */
+            extension?: string | null;
+            /** @description URL of the file. Can be null when an attachment variant has no external URL. */
+            data_url?: string | null;
+            /** @description URL of the file thumbnail */
+            thumb_url?: string;
+            /** @description File size in bytes */
+            file_size?: number;
+            /** @description Width of the attachment when available */
+            width?: number | null;
+            /** @description Height of the attachment when available */
+            height?: number | null;
+            /** @description Latitude for location attachments */
+            coordinates_lat?: number;
+            /** @description Longitude for location attachments */
+            coordinates_long?: number;
+            /** @description Fallback title for location, fallback, and contact attachments when available */
+            fallback_title?: string | null;
+            /** @description Metadata for contact attachments */
+            meta?: Record<string, never>;
+            /** @description Transcribed text for audio attachments */
+            transcribed_text?: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description Polymorphic sender payload returned by push_event_data. Available fields vary by sender type. */
+        public_message_sender: {
+            /** @description Id of the sender */
+            id?: number;
+            /** @description Name of the sender when available */
+            name?: string | null;
+            /** @description Avatar URL of the sender. Present for senders of type user, agent_bot, and captain_assistant. Not present for contact senders (use thumbnail instead). */
+            avatar_url?: string;
+            /** @description Avatar/thumbnail URL of the sender. Contact senders use this field; user senders may also include it. */
+            thumbnail?: string;
+            /**
+             * @description Type of the sender
+             * @enum {string}
+             */
+            type?: "contact" | "user" | "agent_bot" | "captain_assistant";
+            /** @description Display name for user senders */
+            available_name?: string | null;
+            /** @description Availability status for user senders */
+            availability_status?: string | null;
+            /** @description Email of the sender when the sender is a contact */
+            email?: string | null;
+            /** @description Phone number of the sender when the sender is a contact */
+            phone_number?: string | null;
+            /** @description Identifier of the sender when the sender is a contact */
+            identifier?: string | null;
+            /** @description Whether the sender is blocked when the sender is a contact */
+            blocked?: boolean;
+            /** @description Additional attributes when the sender is a contact and available */
+            additional_attributes?: Record<string, never> | null;
+            /** @description Custom attributes when the sender is a contact and available */
+            custom_attributes?: Record<string, never> | null;
+            /** @description Description when the sender is a captain assistant */
+            description?: string | null;
+            /** @description Created timestamp in ISO 8601 format when the sender is a captain assistant */
+            created_at?: string | null;
+        } & {
+            [key: string]: unknown;
         };
         public_inbox: {
             /** @description Inbox identifier */
@@ -3267,6 +4168,14 @@ export interface components {
              * @example welcome
              */
             short_code?: string;
+            /**
+             * @description Who can use the canned response. A shared response is available to everyone in the account, a personal one only to the user who made it personal. New responses are shared unless this is set.
+             * @example personal
+             * @enum {string}
+             */
+            visibility?: "shared" | "personal";
+            /** @description Signed ids of the uploaded files to attach, up to 15. The list replaces the files already attached; send an empty list to remove them all, or leave it out to keep them. */
+            files?: string[];
         };
         custom_attribute_create_update_payload: {
             /**
@@ -3331,13 +4240,13 @@ export interface components {
              */
             role: "agent" | "administrator";
             /**
-             * @description The availability setting of the agent.
-             * @example available
+             * @description The configured availability of the agent.
+             * @example online
              * @enum {string}
              */
-            availability_status?: "available" | "busy" | "offline";
+            availability?: "online" | "busy" | "offline";
             /**
-             * @description Whether the availability status of agent is configured to go offline automatically when away.
+             * @description Whether the agent is automatically marked offline when they are away.
              * @example true
              */
             auto_offline?: boolean;
@@ -3350,13 +4259,13 @@ export interface components {
              */
             role: "agent" | "administrator";
             /**
-             * @description The availability status of the agent.
-             * @example available
+             * @description The configured availability of the agent.
+             * @example online
              * @enum {string}
              */
-            availability_status?: "available" | "busy" | "offline";
+            availability?: "online" | "busy" | "offline";
             /**
-             * @description Whether the availability status of agent is configured to go offline automatically when away.
+             * @description Whether the agent is automatically marked offline when they are away.
              * @example true
              */
             auto_offline?: boolean;
@@ -3476,7 +4385,7 @@ export interface components {
              * @description Id of inbox in which the conversation is created <br/> Allowed Inbox Types: Website, Phone, Api, Email
              * @example 1
              */
-            inbox_id: number;
+            inbox_id?: number;
             /**
              * @description Contact Id for which conversation is created
              * @example 1
@@ -3580,10 +4489,45 @@ export interface components {
              */
             content_type?: "text" | "input_email" | "cards" | "input_select" | "form" | "article";
             /**
-             * @description Attributes based on the content type
-             * @example {}
+             * @description Attributes based on the content type. For `input_select`, provide an `items` array with
+             *     `title`, `value`, and optional `description`. WhatsApp list messages use `description`
+             *     as the row subtitle when present.
+             *
+             *     For replies, set `in_reply_to` to a Chatwoot message ID in this conversation,
+             *     or `in_reply_to_external_id` to its `source_id`.
+             * @example {
+             *       "items": [
+             *         {
+             *           "title": "Option 1",
+             *           "value": "option_1",
+             *           "description": "Optional WhatsApp list row subtitle"
+             *         }
+             *       ]
+             *     }
              */
             content_attributes?: Record<string, never>;
+            /**
+             * @description External message ID, returned as `source_id`. Use it with
+             *     `content_attributes.in_reply_to_external_id` to reference this message in a reply.
+             * @example external-message-123
+             */
+            source_id?: string;
+            /**
+             * @description Use `AgentBot` with `sender_id` to send an outgoing message as that bot.
+             * @example AgentBot
+             * @enum {string}
+             */
+            sender_type?: "AgentBot";
+            /**
+             * @description Agent bot ID when `sender_type` is `AgentBot`.
+             * @example 1
+             */
+            sender_id?: number;
+            /**
+             * @description Client-generated ID returned in the response and real-time event to match an optimistic message.
+             * @example client-message-123
+             */
+            echo_id?: string;
             /**
              * @description The campaign id to which the message belongs
              * @example 1
@@ -3607,6 +4551,14 @@ export interface components {
                  * @example en_US
                  */
                 language: string;
+                /**
+                 * @description Format of the top-level `content` field. Existing clients may send rendered
+                 *     content or omit this field. Set this to `raw_template` only when `content`
+                 *     contains the original template body placeholders.
+                 * @default rendered
+                 * @enum {string}
+                 */
+                content_mode: "raw_template" | "rendered";
                 /** @description Processed template parameters organized by component type */
                 processed_params: {
                     /**
@@ -3653,209 +4605,921 @@ export interface components {
         };
         inbox_create_payload: {
             /**
-             * @description The name of the inbox
+             * @description The name of the inbox.
              * @example Support
              */
             name?: string;
             /**
              * Format: binary
-             * @description Image file for avatar
+             * @description Image file for avatar.
              */
             avatar?: string;
             /**
-             * @description Enable greeting message
+             * @description Enable greeting message.
              * @example true
              */
             greeting_enabled?: boolean;
             /**
-             * @description Greeting message to be displayed on the widget
+             * @description Greeting message to send when greeting messages are enabled.
              * @example Hello, how can I help you?
              */
             greeting_message?: string;
             /**
-             * @description Enable email collection
+             * @description Enable email collection.
+             *
+             *     Available for: `Website`
              * @example true
              */
             enable_email_collect?: boolean;
             /**
-             * @description Enable CSAT survey
+             * @description Enable CSAT survey.
              * @example true
              */
             csat_survey_enabled?: boolean;
+            /** @description CSAT survey configuration. */
+            csat_config?: {
+                /**
+                 * @description Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.
+                 * @default 14
+                 * @example 1
+                 */
+                response_window_days: number;
+                /**
+                 * @description Display style for the CSAT survey.
+                 * @example emoji
+                 * @enum {string}
+                 */
+                display_type?: "emoji" | "star";
+                /**
+                 * @description Message shown with the CSAT survey.
+                 * @example Please rate your conversation
+                 */
+                message?: string;
+                /**
+                 * @description Text shown on the CSAT survey button.
+                 * @example Please rate us
+                 */
+                button_text?: string;
+                /**
+                 * @description Language code for the CSAT survey.
+                 * @example en
+                 */
+                language?: string;
+                /** @description Rules that decide when to show the CSAT survey. */
+                survey_rules?: {
+                    /** @example contains */
+                    operator?: string;
+                    /**
+                     * @example [
+                     *       "billing"
+                     *     ]
+                     */
+                    values?: string[];
+                };
+            };
             /**
-             * @description Enable Auto Assignment
+             * @description Enable Auto Assignment.
              * @example true
              */
             enable_auto_assignment?: boolean;
             /**
-             * @description Enable working hours
+             * @description Enable working hours.
              * @example true
              */
             working_hours_enabled?: boolean;
             /**
-             * @description Out of office message to be displayed on the widget
+             * @description Out of office message to send outside working hours.
              * @example We are currently out of office. Please leave a message and we will get back to you.
              */
             out_of_office_message?: string;
             /**
-             * @description Timezone of the inbox
+             * @description Timezone of the inbox.
              * @example America/New_York
              */
             timezone?: string;
             /**
-             * @description Allow messages after conversation is resolved
+             * @description Allow messages after conversation is resolved.
+             *
+             *     Available for: `Website`
              * @example true
              */
             allow_messages_after_resolved?: boolean;
             /**
-             * @description Lock to single conversation
+             * @description Lock contact messages to a single active conversation.
+             *
+             *     Available for: `API` `LINE` `Telegram` `WhatsApp` `SMS`
              * @example true
              */
             lock_to_single_conversation?: boolean;
             /**
-             * @description Id of the help center portal to attach to the inbox
+             * @description Id of the help center portal to attach to the inbox.
              * @example 1
              */
             portal_id?: number;
             /**
-             * @description Sender name type for the inbox
+             * @description Sender name type for outbound email replies.
+             *
+             *     Available for: `Website` `Email`
              * @example friendly
              * @enum {string}
              */
             sender_name_type?: "friendly" | "professional";
             /**
-             * @description Business name for the inbox
+             * @description Business name for outbound email replies.
+             *
+             *     Available for: `Website` `Email`
              * @example My Business
              */
             business_name?: string;
-            channel?: {
-                /**
-                 * @description Type of the channel
-                 * @example web_widget
-                 * @enum {string}
-                 */
-                type?: "web_widget" | "api" | "email" | "line" | "telegram" | "whatsapp" | "sms";
-                /**
-                 * @description URL at which the widget will be loaded
-                 * @example https://example.com
-                 */
-                website_url?: string;
-                /**
-                 * @description Welcome title to be displayed on the widget
-                 * @example Welcome to our support
-                 */
-                welcome_title?: string;
-                /**
-                 * @description Welcome tagline to be displayed on the widget
-                 * @example We are here to help you
-                 */
-                welcome_tagline?: string;
-                /**
-                 * @description A Hex-color string used to customize the widget
-                 * @example #FF5733
-                 */
-                widget_color?: string;
-            };
+            channel?: components["schemas"]["inbox_create_web_widget_channel_payload"] | components["schemas"]["inbox_create_api_channel_payload"] | components["schemas"]["inbox_create_email_channel_payload"] | components["schemas"]["inbox_create_line_channel_payload"] | components["schemas"]["inbox_create_telegram_channel_payload"] | components["schemas"]["inbox_create_whatsapp_channel_payload"] | components["schemas"]["inbox_create_sms_channel_payload"];
         };
         inbox_update_payload: {
             /**
-             * @description The name of the inbox
+             * @description The name of the inbox.
              * @example Support
              */
             name?: string;
             /**
              * Format: binary
-             * @description Image file for avatar
+             * @description Image file for avatar.
              */
             avatar?: string;
             /**
-             * @description Enable greeting message
+             * @description Enable greeting message.
              * @example true
              */
             greeting_enabled?: boolean;
             /**
-             * @description Greeting message to be displayed on the widget
+             * @description Greeting message to send when greeting messages are enabled.
              * @example Hello, how can I help you?
              */
             greeting_message?: string;
             /**
-             * @description Enable email collection
+             * @description Enable email collection.
+             *
+             *     Available for: `Website`
              * @example true
              */
             enable_email_collect?: boolean;
             /**
-             * @description Enable CSAT survey
+             * @description Enable CSAT survey.
              * @example true
              */
             csat_survey_enabled?: boolean;
+            /** @description CSAT survey configuration. */
+            csat_config?: {
+                /**
+                 * @description Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.
+                 * @default 14
+                 * @example 1
+                 */
+                response_window_days: number;
+                /**
+                 * @description Display style for the CSAT survey.
+                 * @example emoji
+                 * @enum {string}
+                 */
+                display_type?: "emoji" | "star";
+                /**
+                 * @description Message shown with the CSAT survey.
+                 * @example Please rate your conversation
+                 */
+                message?: string;
+                /**
+                 * @description Text shown on the CSAT survey button.
+                 * @example Please rate us
+                 */
+                button_text?: string;
+                /**
+                 * @description Language code for the CSAT survey.
+                 * @example en
+                 */
+                language?: string;
+                /** @description Rules that decide when to show the CSAT survey. */
+                survey_rules?: {
+                    /** @example contains */
+                    operator?: string;
+                    /**
+                     * @example [
+                     *       "billing"
+                     *     ]
+                     */
+                    values?: string[];
+                };
+            };
             /**
-             * @description Enable Auto Assignment
+             * @description Enable Auto Assignment.
              * @example true
              */
             enable_auto_assignment?: boolean;
             /**
-             * @description Enable working hours
+             * @description Enable working hours.
              * @example true
              */
             working_hours_enabled?: boolean;
             /**
-             * @description Out of office message to be displayed on the widget
+             * @description Out of office message to send outside working hours.
              * @example We are currently out of office. Please leave a message and we will get back to you.
              */
             out_of_office_message?: string;
             /**
-             * @description Timezone of the inbox
+             * @description Timezone of the inbox.
              * @example America/New_York
              */
             timezone?: string;
             /**
-             * @description Allow messages after conversation is resolved
+             * @description Allow messages after conversation is resolved.
+             *
+             *     Available for: `Website`
              * @example true
              */
             allow_messages_after_resolved?: boolean;
             /**
-             * @description Lock to single conversation
+             * @description Lock contact messages to a single active conversation.
+             *
+             *     Available for: `API` `LINE` `Telegram` `WhatsApp` `SMS`
              * @example true
              */
             lock_to_single_conversation?: boolean;
             /**
-             * @description Id of the help center portal to attach to the inbox
+             * @description Id of the help center portal to attach to the inbox.
              * @example 1
              */
             portal_id?: number;
             /**
-             * @description Sender name type for the inbox
+             * @description Sender name type for outbound email replies.
+             *
+             *     Available for: `Website` `Email`
              * @example friendly
              * @enum {string}
              */
             sender_name_type?: "friendly" | "professional";
             /**
-             * @description Business name for the inbox
+             * @description Business name for outbound email replies.
+             *
+             *     Available for: `Website` `Email`
              * @example My Business
              */
             business_name?: string;
-            channel?: {
+            /**
+             * @description Liquid HTML layout for outbound email replies. Must include `{{ content_for_layout }}` and be 262,144 characters or shorter.
+             *
+             *     Available for: `Email`
+             * @example <html><body>{{ content_for_layout }}</body></html>
+             */
+            branded_email_layout?: string | null;
+            channel?: components["schemas"]["inbox_update_web_widget_channel_payload"] | components["schemas"]["inbox_update_api_channel_payload"] | components["schemas"]["inbox_update_email_channel_payload"] | components["schemas"]["inbox_update_line_channel_payload"] | components["schemas"]["inbox_update_telegram_channel_payload"] | components["schemas"]["inbox_update_whatsapp_channel_payload"] | components["schemas"]["inbox_update_sms_channel_payload"];
+        };
+        account_branded_email_layout_payload: {
+            /**
+             * @description Account-scoped Liquid HTML layout for branded email replies. Maximum length is 262,144 characters. Blank or null removes the account override.
+             * @example <html><body>{{ content_for_layout }}</body></html>
+             */
+            branded_email_layout?: string | null;
+        };
+        /** Website channel */
+        inbox_create_web_widget_channel_payload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "web_widget";
+            /**
+             * @description URL at which the widget will be loaded
+             * @example https://example.com
+             */
+            website_url: string;
+            /**
+             * @description Welcome title to be displayed on the widget
+             * @example Welcome to our support
+             */
+            welcome_title?: string;
+            /**
+             * @description Welcome tagline to be displayed on the widget
+             * @example We are here to help you
+             */
+            welcome_tagline?: string;
+            /**
+             * @description A Hex-color string used to customize the widget
+             * @example #FF5733
+             */
+            widget_color?: string;
+            /**
+             * @description Expected reply time shown on the widget
+             * @example in_a_few_minutes
+             * @enum {string}
+             */
+            reply_time?: "in_a_few_minutes" | "in_a_few_hours" | "in_a_day";
+            /**
+             * @description Enable the pre-chat form before starting a conversation
+             * @example false
+             */
+            pre_chat_form_enabled?: boolean;
+            /**
+             * @description Pre-chat form configuration
+             * @example {
+             *       "pre_chat_message": "Share your queries or comments here.",
+             *       "pre_chat_fields": [
+             *         {
+             *           "field_type": "standard",
+             *           "label": "Email Id",
+             *           "name": "emailAddress",
+             *           "type": "email",
+             *           "required": true,
+             *           "enabled": true
+             *         }
+             *       ]
+             *     }
+             */
+            pre_chat_form_options?: Record<string, never>;
+            /**
+             * @description Continue conversations over email when the contact leaves the website
+             * @example true
+             */
+            continuity_via_email?: boolean;
+            /**
+             * @description Require HMAC verification for contacts using the widget
+             * @example false
+             */
+            hmac_mandatory?: boolean;
+            /**
+             * @description Comma-separated list of domains where the widget is allowed to load
+             * @example example.com
+             */
+            allowed_domains?: string;
+            /**
+             * @description Enabled widget feature flags
+             * @example [
+             *       "attachments",
+             *       "emoji_picker",
+             *       "end_conversation"
+             *     ]
+             */
+            selected_feature_flags?: ("attachments" | "emoji_picker" | "end_conversation" | "use_inbox_avatar_for_bot" | "allow_mobile_webview")[];
+        };
+        /** API channel */
+        inbox_create_api_channel_payload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "api";
+            /**
+             * @description Webhook URL for API channel inbox callbacks
+             * @example https://example.com/webhook
+             */
+            webhook_url?: string;
+            /**
+             * @description Require HMAC verification for incoming API channel messages
+             * @example false
+             */
+            hmac_mandatory?: boolean;
+            /**
+             * @description Additional attributes stored on contacts created through the API channel
+             * @example {
+             *       "source": "mobile_app"
+             *     }
+             */
+            additional_attributes?: Record<string, never>;
+        };
+        /** Email channel */
+        inbox_create_email_channel_payload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "email";
+            /**
+             * @description Email address for the inbox
+             * @example support@example.com
+             */
+            email: string;
+            /**
+             * @description Enable IMAP for inbound emails
+             * @example true
+             */
+            imap_enabled?: boolean;
+            /**
+             * @description IMAP login username
+             * @example support@example.com
+             */
+            imap_login?: string;
+            /**
+             * @description IMAP login password
+             * @example your-imap-password
+             */
+            imap_password?: string;
+            /**
+             * @description IMAP server address
+             * @example imap.example.com
+             */
+            imap_address?: string;
+            /**
+             * @description IMAP server port
+             * @example 993
+             */
+            imap_port?: number;
+            /**
+             * @description Enable SSL for IMAP
+             * @example true
+             */
+            imap_enable_ssl?: boolean;
+            /**
+             * @description IMAP authentication method
+             * @example plain
+             */
+            imap_authentication?: string;
+            /**
+             * @description Enable SMTP for outbound emails
+             * @example true
+             */
+            smtp_enabled?: boolean;
+            /**
+             * @description SMTP login username
+             * @example support@example.com
+             */
+            smtp_login?: string;
+            /**
+             * @description SMTP login password
+             * @example your-smtp-password
+             */
+            smtp_password?: string;
+            /**
+             * @description SMTP server address
+             * @example smtp.example.com
+             */
+            smtp_address?: string;
+            /**
+             * @description SMTP server port
+             * @example 587
+             */
+            smtp_port?: number;
+            /**
+             * @description SMTP HELO domain
+             * @example example.com
+             */
+            smtp_domain?: string;
+            /**
+             * @description Automatically enable STARTTLS for SMTP
+             * @example true
+             */
+            smtp_enable_starttls_auto?: boolean;
+            /**
+             * @description Enable SSL/TLS for SMTP
+             * @example false
+             */
+            smtp_enable_ssl_tls?: boolean;
+            /**
+             * @description OpenSSL certificate verification mode for SMTP
+             * @example none
+             */
+            smtp_openssl_verify_mode?: string;
+            /**
+             * @description SMTP authentication method
+             * @example login
+             */
+            smtp_authentication?: string;
+            /**
+             * @description Email provider
+             * @example google
+             */
+            provider?: string;
+            /**
+             * @description Whether the inbox is verified for sending emails
+             * @example false
+             */
+            verified_for_sending?: boolean;
+        };
+        /** LINE channel */
+        inbox_create_line_channel_payload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "line";
+            /**
+             * @description LINE channel ID
+             * @example 1234567890
+             */
+            line_channel_id: string;
+            /**
+             * @description LINE channel secret
+             * @example line-channel-secret
+             */
+            line_channel_secret: string;
+            /**
+             * @description LINE channel access token
+             * @example line-channel-token
+             */
+            line_channel_token: string;
+        };
+        /** Telegram channel */
+        inbox_create_telegram_channel_payload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "telegram";
+            /**
+             * @description Telegram bot token
+             * @example 123456789:telegram-bot-token
+             */
+            bot_token: string;
+        };
+        inbox_create_whatsapp_channel_payload: {
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            type: "whatsapp";
+            /**
+             * @description WhatsApp phone number
+             * @example +15551234567
+             */
+            phone_number: string;
+            /**
+             * @description WhatsApp provider
+             * @example whatsapp_cloud
+             * @enum {string}
+             */
+            provider: "whatsapp_cloud";
+            /**
+             * @description WhatsApp Cloud provider configuration
+             * @example {
+             *       "api_key": "your-api-key",
+             *       "phone_number_id": "your-phone-number-id",
+             *       "business_account_id": "your-business-account-id",
+             *       "app_secret": "your-app-secret"
+             *     }
+             */
+            provider_config: {
                 /**
-                 * @description URL at which the widget will be loaded
-                 * @example https://example.com
+                 * @description WhatsApp Cloud API key
+                 * @example your-api-key
                  */
-                website_url?: string;
+                api_key: string;
                 /**
-                 * @description Welcome title to be displayed on the widget
-                 * @example Welcome to our support
+                 * @description Phone number ID for WhatsApp Cloud
+                 * @example your-phone-number-id
                  */
-                welcome_title?: string;
+                phone_number_id: string;
                 /**
-                 * @description Welcome tagline to be displayed on the widget
-                 * @example We are here to help you
+                 * @description Business account ID for WhatsApp Cloud
+                 * @example your-business-account-id
                  */
-                welcome_tagline?: string;
+                business_account_id: string;
                 /**
-                 * @description A Hex-color string used to customize the widget
-                 * @example #FF5733
+                 * @description App secret of your Meta app, from App settings > Basic. Used to verify incoming webhook signatures.
+                 * @example your-app-secret
                  */
-                widget_color?: string;
+                app_secret: string;
             };
+        } | {
+            /**
+             * @example whatsapp
+             * @enum {string}
+             */
+            type: "whatsapp";
+            /**
+             * @description WhatsApp phone number
+             * @example +15551234567
+             */
+            phone_number: string;
+            /**
+             * @deprecated
+             * @description Legacy 360dialog provider. Omit this field or use `default` only for existing deprecated 360dialog setups.
+             * @example default
+             * @enum {string}
+             */
+            provider?: "default";
+            /**
+             * @description Legacy 360dialog provider configuration
+             * @example {
+             *       "api_key": "your-api-key"
+             *     }
+             */
+            provider_config: {
+                /**
+                 * @description 360dialog API key
+                 * @example your-api-key
+                 */
+                api_key: string;
+            };
+        };
+        /** SMS channel */
+        inbox_create_sms_channel_payload: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "sms";
+            /**
+             * @description SMS phone number
+             * @example +15551234567
+             */
+            phone_number: string;
+            /**
+             * @description Bandwidth OAuth configuration. New SMS inboxes require client credentials.
+             * @example {
+             *       "account_id": "your-account-id",
+             *       "application_id": "your-application-id",
+             *       "client_id": "your-client-id",
+             *       "client_secret": "your-client-secret"
+             *     }
+             */
+            provider_config: {
+                account_id: string;
+                application_id: string;
+                client_id: string;
+                client_secret: string;
+            };
+        };
+        /** Website channel settings */
+        inbox_update_web_widget_channel_payload: {
+            /**
+             * @description URL at which the widget will be loaded
+             * @example https://example.com
+             */
+            website_url?: string;
+            /**
+             * @description Welcome title to be displayed on the widget
+             * @example Welcome to our support
+             */
+            welcome_title?: string;
+            /**
+             * @description Welcome tagline to be displayed on the widget
+             * @example We are here to help you
+             */
+            welcome_tagline?: string;
+            /**
+             * @description A Hex-color string used to customize the widget
+             * @example #FF5733
+             */
+            widget_color?: string;
+            /**
+             * @description Expected reply time shown on the widget
+             * @example in_a_few_minutes
+             * @enum {string}
+             */
+            reply_time?: "in_a_few_minutes" | "in_a_few_hours" | "in_a_day";
+            /**
+             * @description Enable the pre-chat form before starting a conversation
+             * @example false
+             */
+            pre_chat_form_enabled?: boolean;
+            /**
+             * @description Pre-chat form configuration
+             * @example {
+             *       "pre_chat_message": "Share your queries or comments here.",
+             *       "pre_chat_fields": [
+             *         {
+             *           "field_type": "standard",
+             *           "label": "Email Id",
+             *           "name": "emailAddress",
+             *           "type": "email",
+             *           "required": true,
+             *           "enabled": true
+             *         }
+             *       ]
+             *     }
+             */
+            pre_chat_form_options?: Record<string, never>;
+            /**
+             * @description Continue conversations over email when the contact leaves the website
+             * @example true
+             */
+            continuity_via_email?: boolean;
+            /**
+             * @description Require HMAC verification for contacts using the widget
+             * @example false
+             */
+            hmac_mandatory?: boolean;
+            /**
+             * @description Comma-separated list of domains where the widget is allowed to load
+             * @example example.com
+             */
+            allowed_domains?: string;
+            /**
+             * @description Enabled widget feature flags
+             * @example [
+             *       "attachments",
+             *       "emoji_picker",
+             *       "end_conversation"
+             *     ]
+             */
+            selected_feature_flags?: ("attachments" | "emoji_picker" | "end_conversation" | "use_inbox_avatar_for_bot" | "allow_mobile_webview")[];
+        };
+        /** API channel settings */
+        inbox_update_api_channel_payload: {
+            /**
+             * @description Webhook URL for API channel inbox callbacks
+             * @example https://example.com/webhook
+             */
+            webhook_url?: string;
+            /**
+             * @description Require HMAC verification for incoming API channel messages
+             * @example false
+             */
+            hmac_mandatory?: boolean;
+            /**
+             * @description Additional attributes stored on contacts created through the API channel
+             * @example {
+             *       "source": "mobile_app"
+             *     }
+             */
+            additional_attributes?: Record<string, never>;
+        };
+        /** Email channel settings */
+        inbox_update_email_channel_payload: {
+            /**
+             * @description Email address for the inbox
+             * @example support@example.com
+             */
+            email?: string;
+            /**
+             * @description Enable IMAP for inbound emails
+             * @example true
+             */
+            imap_enabled?: boolean;
+            /**
+             * @description IMAP login username
+             * @example support@example.com
+             */
+            imap_login?: string;
+            /**
+             * @description IMAP login password
+             * @example your-imap-password
+             */
+            imap_password?: string;
+            /**
+             * @description IMAP server address
+             * @example imap.example.com
+             */
+            imap_address?: string;
+            /**
+             * @description IMAP server port
+             * @example 993
+             */
+            imap_port?: number;
+            /**
+             * @description Enable SSL for IMAP
+             * @example true
+             */
+            imap_enable_ssl?: boolean;
+            /**
+             * @description IMAP authentication method
+             * @example plain
+             */
+            imap_authentication?: string;
+            /**
+             * @description Enable SMTP for outbound emails
+             * @example true
+             */
+            smtp_enabled?: boolean;
+            /**
+             * @description SMTP login username
+             * @example support@example.com
+             */
+            smtp_login?: string;
+            /**
+             * @description SMTP login password
+             * @example your-smtp-password
+             */
+            smtp_password?: string;
+            /**
+             * @description SMTP server address
+             * @example smtp.example.com
+             */
+            smtp_address?: string;
+            /**
+             * @description SMTP server port
+             * @example 587
+             */
+            smtp_port?: number;
+            /**
+             * @description SMTP HELO domain
+             * @example example.com
+             */
+            smtp_domain?: string;
+            /**
+             * @description Automatically enable STARTTLS for SMTP
+             * @example true
+             */
+            smtp_enable_starttls_auto?: boolean;
+            /**
+             * @description Enable SSL/TLS for SMTP
+             * @example false
+             */
+            smtp_enable_ssl_tls?: boolean;
+            /**
+             * @description OpenSSL certificate verification mode for SMTP
+             * @example none
+             */
+            smtp_openssl_verify_mode?: string;
+            /**
+             * @description SMTP authentication method
+             * @example login
+             */
+            smtp_authentication?: string;
+            /**
+             * @description Email provider
+             * @example google
+             */
+            provider?: string;
+            /**
+             * @description Whether the inbox is verified for sending emails
+             * @example false
+             */
+            verified_for_sending?: boolean;
+        };
+        /** LINE channel settings */
+        inbox_update_line_channel_payload: {
+            /**
+             * @description LINE channel ID
+             * @example 1234567890
+             */
+            line_channel_id?: string;
+            /**
+             * @description LINE channel secret
+             * @example line-channel-secret
+             */
+            line_channel_secret?: string;
+            /**
+             * @description LINE channel access token
+             * @example line-channel-token
+             */
+            line_channel_token?: string;
+        };
+        /** Telegram channel settings */
+        inbox_update_telegram_channel_payload: {
+            /**
+             * @description Telegram bot token
+             * @example 123456789:telegram-bot-token
+             */
+            bot_token?: string;
+        };
+        /** WhatsApp channel settings */
+        inbox_update_whatsapp_channel_payload: {
+            /**
+             * @description WhatsApp phone number
+             * @example +15551234567
+             */
+            phone_number?: string;
+            /**
+             * @description WhatsApp provider. `default` is supported only for existing deprecated 360dialog setups.
+             * @example whatsapp_cloud
+             * @enum {string}
+             */
+            provider?: "whatsapp_cloud" | "default";
+            /**
+             * @description WhatsApp provider configuration. Cloud channels use `api_key`, `phone_number_id`, `business_account_id`, and `app_secret`; legacy 360dialog channels use `api_key`.
+             * @example {
+             *       "api_key": "your-api-key",
+             *       "phone_number_id": "your-phone-number-id",
+             *       "business_account_id": "your-business-account-id",
+             *       "app_secret": "your-app-secret"
+             *     }
+             */
+            provider_config?: {
+                /**
+                 * @description Provider API key
+                 * @example your-api-key
+                 */
+                api_key?: string;
+                /**
+                 * @description Phone number ID for WhatsApp Cloud
+                 * @example your-phone-number-id
+                 */
+                phone_number_id?: string;
+                /**
+                 * @description Business account ID for WhatsApp Cloud
+                 * @example your-business-account-id
+                 */
+                business_account_id?: string;
+                /**
+                 * @description App secret of your Meta app, used to verify incoming webhook signatures. Required for manually configured Cloud channels that already have one, when moving an embedded signup channel to manual setup, and when switching a channel to `whatsapp_cloud`. It cannot be removed once set.
+                 * @example your-app-secret
+                 */
+                app_secret?: string;
+            };
+        };
+        /** SMS channel settings */
+        inbox_update_sms_channel_payload: {
+            /**
+             * @description SMS phone number
+             * @example +15551234567
+             */
+            phone_number?: string;
+            /**
+             * @description Provider-specific SMS configuration
+             * @example {
+             *       "api_key": "your-api-key",
+             *       "api_secret": "your-api-secret",
+             *       "application_id": "your-application-id",
+             *       "account_id": "your-account-id"
+             *     }
+             */
+            provider_config?: Record<string, never>;
         };
         team_create_update_payload: {
             /**
@@ -3873,6 +5537,38 @@ export interface components {
              * @example true
              */
             allow_auto_assign?: boolean;
+            /**
+             * @description An emoji or icon shown next to the team
+             * @example 🚀
+             */
+            icon?: string;
+            /**
+             * @description The color used for the team icon
+             * @example #6C5CE7
+             */
+            icon_color?: string;
+        };
+        label_create_update_payload: {
+            /**
+             * @description The label title
+             * @example support
+             */
+            title?: string;
+            /**
+             * @description A short description for the label
+             * @example Conversations that need support follow-up
+             */
+            description?: string;
+            /**
+             * @description Hex color code for the label
+             * @example #1f93ff
+             */
+            color?: string;
+            /**
+             * @description Whether the label should appear in the sidebar
+             * @example true
+             */
+            show_on_sidebar?: boolean;
         };
         custom_filter_create_update_payload: {
             /**
@@ -3907,7 +5603,7 @@ export interface components {
              *       "conversation_status_changed"
              *     ]
              */
-            subscriptions?: ("conversation_created" | "conversation_status_changed" | "conversation_updated" | "message_created" | "message_updated" | "contact_created" | "contact_updated" | "webwidget_triggered")[];
+            subscriptions?: ("conversation_created" | "conversation_status_changed" | "conversation_updated" | "message_created" | "message_updated" | "contact_created" | "contact_updated" | "webwidget_triggered" | "conversation_typing_on" | "conversation_typing_off" | "article_created" | "article_updated" | "article_deleted")[];
         };
         integrations_hook_create_payload: {
             /**
@@ -4235,19 +5931,19 @@ export interface components {
                     /** @description The availability status of the sender */
                     availability_status?: string;
                     /** @description The email of the sender */
-                    email?: string;
+                    email?: string | null;
                     /** @description ID fo the sender */
                     id?: number;
                     /** @description The name of the sender */
                     name?: string;
                     /** @description The phone number of the sender */
-                    phone_number?: string;
+                    phone_number?: string | null;
                     /** @description Whether the sender is blocked */
                     blocked?: boolean;
                     /** @description The identifier of the sender */
-                    identifier?: string;
+                    identifier?: string | null;
                     /** @description Avatar URL of the contact */
-                    thumbnail?: string;
+                    thumbnail?: string | null;
                     /** @description The custom attributes of the sender */
                     custom_attributes?: Record<string, never>;
                     /** @description The last activity at of the sender */
@@ -4260,6 +5956,8 @@ export interface components {
                 assignee?: components["schemas"]["user"];
                 /** @description Whether the hmac is verified */
                 hmac_verified?: boolean;
+                /** @description IDs of the users participating in the conversation */
+                participant_ids?: number[];
             };
         } & {
             display_id?: number;
@@ -4285,19 +5983,19 @@ export interface components {
                             /** @description The availability status of the sender */
                             availability_status?: string;
                             /** @description The email of the sender */
-                            email?: string;
+                            email?: string | null;
                             /** @description ID fo the sender */
                             id?: number;
                             /** @description The name of the sender */
                             name?: string;
                             /** @description The phone number of the sender */
-                            phone_number?: string;
+                            phone_number?: string | null;
                             /** @description Whether the sender is blocked */
                             blocked?: boolean;
                             /** @description The identifier of the sender */
-                            identifier?: string;
+                            identifier?: string | null;
                             /** @description Avatar URL of the contact */
-                            thumbnail?: string;
+                            thumbnail?: string | null;
                             /** @description The custom attributes of the sender */
                             custom_attributes?: Record<string, never>;
                             /** @description The last activity at of the sender */
@@ -4310,6 +6008,8 @@ export interface components {
                         assignee?: components["schemas"]["user"];
                         /** @description Whether the hmac is verified */
                         hmac_verified?: boolean;
+                        /** @description IDs of the users participating in the conversation */
+                        participant_ids?: number[];
                     };
                 })[];
             };
@@ -4322,19 +6022,19 @@ export interface components {
                     /** @description The availability status of the sender */
                     availability_status?: string;
                     /** @description The email of the sender */
-                    email?: string;
+                    email?: string | null;
                     /** @description ID fo the sender */
                     id?: number;
                     /** @description The name of the sender */
                     name?: string;
                     /** @description The phone number of the sender */
-                    phone_number?: string;
+                    phone_number?: string | null;
                     /** @description Whether the sender is blocked */
                     blocked?: boolean;
                     /** @description The identifier of the sender */
-                    identifier?: string;
+                    identifier?: string | null;
                     /** @description Avatar URL of the contact */
-                    thumbnail?: string;
+                    thumbnail?: string | null;
                     /** @description The custom attributes of the sender */
                     custom_attributes?: Record<string, never>;
                     /** @description The last activity at of the sender */
@@ -4347,6 +6047,8 @@ export interface components {
                 assignee?: components["schemas"]["user"];
                 /** @description Whether the hmac is verified */
                 hmac_verified?: boolean;
+                /** @description IDs of the users participating in the conversation */
+                participant_ids?: number[];
             };
         };
         conversation_status_toggle: {
@@ -4422,6 +6124,226 @@ export interface components {
                 total?: number;
             };
         };
+        /**
+         * @description First response time distribution report grouped by channel type. Shows the count of conversations with first response times in different time buckets.
+         * @example {
+         *       "Channel::WebWidget": {
+         *         "0-1h": 150,
+         *         "1-4h": 80,
+         *         "4-8h": 45,
+         *         "8-24h": 30,
+         *         "24h+": 15
+         *       },
+         *       "Channel::Api": {
+         *         "0-1h": 75,
+         *         "1-4h": 40,
+         *         "4-8h": 20,
+         *         "8-24h": 10,
+         *         "24h+": 5
+         *       }
+         *     }
+         */
+        first_response_time_distribution: {
+            [key: string]: {
+                /** @description Number of conversations with first response time less than 1 hour */
+                "0-1h"?: number;
+                /** @description Number of conversations with first response time between 1-4 hours */
+                "1-4h"?: number;
+                /** @description Number of conversations with first response time between 4-8 hours */
+                "4-8h"?: number;
+                /** @description Number of conversations with first response time between 8-24 hours */
+                "8-24h"?: number;
+                /** @description Number of conversations with first response time greater than 24 hours */
+                "24h+"?: number;
+            };
+        };
+        /**
+         * @description Inbox-label matrix report showing the count of conversations for each inbox-label combination.
+         * @example {
+         *       "inboxes": [
+         *         {
+         *           "id": 1,
+         *           "name": "Website Chat"
+         *         },
+         *         {
+         *           "id": 2,
+         *           "name": "Email Support"
+         *         }
+         *       ],
+         *       "labels": [
+         *         {
+         *           "id": 1,
+         *           "title": "bug"
+         *         },
+         *         {
+         *           "id": 2,
+         *           "title": "feature-request"
+         *         },
+         *         {
+         *           "id": 3,
+         *           "title": "urgent"
+         *         }
+         *       ],
+         *       "matrix": [
+         *         [
+         *           10,
+         *           5,
+         *           3
+         *         ],
+         *         [
+         *           8,
+         *           12,
+         *           2
+         *         ]
+         *       ]
+         *     }
+         */
+        inbox_label_matrix: {
+            /** @description List of inboxes included in the report */
+            inboxes?: {
+                /** @description The inbox ID */
+                id?: number;
+                /** @description The inbox name */
+                name?: string;
+            }[];
+            /** @description List of labels included in the report */
+            labels?: {
+                /** @description The label ID */
+                id?: number;
+                /** @description The label title */
+                title?: string;
+            }[];
+            /** @description 2D array where matrix[i][j] represents the count of conversations in inboxes[i] with labels[j] */
+            matrix?: number[][];
+        };
+        /**
+         * @description Outgoing messages count report grouped by entity (agent, team, inbox, or label).
+         * @example [
+         *       {
+         *         "id": 1,
+         *         "name": "Agent One",
+         *         "outgoing_messages_count": 42
+         *       },
+         *       {
+         *         "id": 2,
+         *         "name": "Agent Two",
+         *         "outgoing_messages_count": 18
+         *       }
+         *     ]
+         */
+        outgoing_messages_count: {
+            /** @description The ID of the grouped entity (agent, team, inbox, or label). */
+            id?: number;
+            /** @description The name of the grouped entity. */
+            name?: string;
+            /** @description The total number of outgoing messages for this entity in the given time range. */
+            outgoing_messages_count?: number;
+        }[];
+        /**
+         * @description Inbox summary report containing conversation statistics grouped by inbox.
+         * @example [
+         *       {
+         *         "id": 1,
+         *         "conversations_count": 150,
+         *         "resolved_conversations_count": 120,
+         *         "avg_resolution_time": 3600,
+         *         "avg_first_response_time": 300,
+         *         "avg_reply_time": 600
+         *       },
+         *       {
+         *         "id": 2,
+         *         "conversations_count": 75,
+         *         "resolved_conversations_count": 60,
+         *         "avg_resolution_time": 1800,
+         *         "avg_first_response_time": 180,
+         *         "avg_reply_time": 420
+         *       }
+         *     ]
+         */
+        inbox_summary: {
+            /** @description The inbox ID */
+            id?: number;
+            /** @description Number of conversations created in the inbox during the date range */
+            conversations_count?: number;
+            /** @description Number of conversations resolved in the inbox during the date range */
+            resolved_conversations_count?: number;
+            /** @description Average time (in seconds) to resolve conversations. Null if no data available. */
+            avg_resolution_time?: number | null;
+            /** @description Average time (in seconds) for the first response. Null if no data available. */
+            avg_first_response_time?: number | null;
+            /** @description Average time (in seconds) between replies. Null if no data available. */
+            avg_reply_time?: number | null;
+        }[];
+        /**
+         * @description Agent summary report containing conversation statistics grouped by agent.
+         * @example [
+         *       {
+         *         "id": 1,
+         *         "conversations_count": 150,
+         *         "resolved_conversations_count": 120,
+         *         "avg_resolution_time": 3600,
+         *         "avg_first_response_time": 300,
+         *         "avg_reply_time": 600
+         *       },
+         *       {
+         *         "id": 2,
+         *         "conversations_count": 75,
+         *         "resolved_conversations_count": 60,
+         *         "avg_resolution_time": 1800,
+         *         "avg_first_response_time": 180,
+         *         "avg_reply_time": 420
+         *       }
+         *     ]
+         */
+        agent_summary: {
+            /** @description The agent (user) ID */
+            id?: number;
+            /** @description Number of conversations assigned to the agent during the date range */
+            conversations_count?: number;
+            /** @description Number of conversations resolved by the agent during the date range */
+            resolved_conversations_count?: number;
+            /** @description Average time (in seconds) to resolve conversations. Null if no data available. */
+            avg_resolution_time?: number | null;
+            /** @description Average time (in seconds) for the first response. Null if no data available. */
+            avg_first_response_time?: number | null;
+            /** @description Average time (in seconds) between replies. Null if no data available. */
+            avg_reply_time?: number | null;
+        }[];
+        /**
+         * @description Team summary report containing conversation statistics grouped by team.
+         * @example [
+         *       {
+         *         "id": 1,
+         *         "conversations_count": 250,
+         *         "resolved_conversations_count": 200,
+         *         "avg_resolution_time": 2800,
+         *         "avg_first_response_time": 240,
+         *         "avg_reply_time": 500
+         *       },
+         *       {
+         *         "id": 2,
+         *         "conversations_count": 180,
+         *         "resolved_conversations_count": 150,
+         *         "avg_resolution_time": 2400,
+         *         "avg_first_response_time": 200,
+         *         "avg_reply_time": 450
+         *       }
+         *     ]
+         */
+        team_summary: {
+            /** @description The team ID */
+            id?: number;
+            /** @description Number of conversations assigned to the team during the date range */
+            conversations_count?: number;
+            /** @description Number of conversations resolved by the team during the date range */
+            resolved_conversations_count?: number;
+            /** @description Average time (in seconds) to resolve conversations. Null if no data available. */
+            avg_resolution_time?: number | null;
+            /** @description Average time (in seconds) for the first response. Null if no data available. */
+            avg_first_response_time?: number | null;
+            /** @description Average time (in seconds) between replies. Null if no data available. */
+            avg_reply_time?: number | null;
+        }[];
         contact_detail: {
             /** @description The object containing additional attributes related to the contact */
             additional_attributes?: {
@@ -4430,7 +6352,7 @@ export interface components {
                 /** @description Country of the contact */
                 country?: string;
                 /** @description Country code of the contact */
-                country_code?: string;
+                country_code?: string | null;
                 /** @description IP address when the contact was created */
                 created_at_ip?: string;
             };
@@ -4474,7 +6396,7 @@ export interface components {
              * @description The type of the message content
              * @enum {string}
              */
-            content_type?: "text" | "input_select" | "cards" | "form" | "input_csat";
+            content_type?: "text" | "input_text" | "input_textarea" | "input_email" | "input_select" | "cards" | "form" | "article" | "incoming_email" | "input_csat" | "integrations" | "sticker" | "voice_call";
             /**
              * @description The status of the message
              * @enum {string}
@@ -4485,6 +6407,8 @@ export interface components {
                 /** @description ID of the message this is replying to */
                 in_reply_to?: string | null;
             };
+            /** @description The echo ID of the message, used for deduplication */
+            echo_id?: string | null;
             /** @description The timestamp when message was created */
             created_at?: number;
             /** @description The flag which shows whether the message is private or not */
@@ -4492,6 +6416,26 @@ export interface components {
             /** @description The source ID of the message */
             source_id?: string | null;
             sender?: components["schemas"]["contact_detail"];
+            /** @description The list of attachments associated with the message */
+            attachments?: {
+                /** @description The ID of the attachment */
+                id?: number;
+                /** @description The ID of the message */
+                message_id?: number;
+                /**
+                 * @description The type of the attached file
+                 * @enum {string}
+                 */
+                file_type?: "image" | "video" | "audio" | "file" | "location" | "fallback" | "share" | "story_mention" | "contact" | "ig_reel";
+                /** @description The ID of the account */
+                account_id?: number;
+                /** @description The URL of the attached file */
+                data_url?: string;
+                /** @description The thumbnail URL of the attached file */
+                thumb_url?: string;
+                /** @description The size of the attached file in bytes */
+                file_size?: number;
+            }[];
         };
         conversation_meta: {
             /** @description Labels associated with the conversation */
@@ -4522,6 +6466,8 @@ export interface components {
                 conversation_language?: string;
             };
             contact?: components["schemas"]["contact_detail"];
+            /** @description The agent assigned to the conversation */
+            assignee?: components["schemas"]["agent"] | null;
             /** @description Timestamp when the agent last saw the conversation */
             agent_last_seen_at?: string | null;
             /** @description Timestamp when the assignee last saw the conversation */
@@ -4536,7 +6482,7 @@ export interface components {
             /** @description Total number of contacts */
             count?: number;
             /** @description Current page number */
-            current_page?: string;
+            current_page?: string | number;
         };
         contact_inbox: {
             /** @description Source identifier for the contact inbox */
@@ -4564,7 +6510,7 @@ export interface components {
                 /** @description Country of the contact */
                 country?: string;
                 /** @description Country code of the contact */
-                country_code?: string;
+                country_code?: string | null;
                 /** @description IP address when the contact was created */
                 created_at_ip?: string;
             };
@@ -4685,19 +6631,19 @@ export interface components {
                         /** @description The availability status of the sender */
                         availability_status?: string;
                         /** @description The email of the sender */
-                        email?: string;
+                        email?: string | null;
                         /** @description ID fo the sender */
                         id?: number;
                         /** @description The name of the sender */
                         name?: string;
                         /** @description The phone number of the sender */
-                        phone_number?: string;
+                        phone_number?: string | null;
                         /** @description Whether the sender is blocked */
                         blocked?: boolean;
                         /** @description The identifier of the sender */
-                        identifier?: string;
+                        identifier?: string | null;
                         /** @description Avatar URL of the contact */
-                        thumbnail?: string;
+                        thumbnail?: string | null;
                         /** @description The custom attributes of the sender */
                         custom_attributes?: Record<string, never>;
                         /** @description The last activity at of the sender */
@@ -4710,6 +6656,8 @@ export interface components {
                     assignee?: components["schemas"]["user"];
                     /** @description Whether the hmac is verified */
                     hmac_verified?: boolean;
+                    /** @description IDs of the users participating in the conversation */
+                    participant_ids?: number[];
                 };
             })[];
         };
@@ -4774,6 +6722,244 @@ export interface components {
             /** @description List of reporting events */
             payload?: components["schemas"]["reporting_event"][];
         };
+        campaign: {
+            /** @description Account-scoped campaign ID. Use this value in campaign API paths. */
+            id?: number;
+            title?: string;
+            description?: string | null;
+            account_id?: number;
+            inbox?: components["schemas"]["inbox"];
+            /** @description Sender details, or an empty object when no sender is assigned. */
+            sender?: {
+                [key: string]: unknown;
+            };
+            message?: string;
+            template_params?: {
+                [key: string]: unknown;
+            } | null;
+            /** @enum {string} */
+            campaign_status?: "active" | "processing" | "completed";
+            /**
+             * @description Derived from the inbox type; website campaigns are ongoing and supported messaging campaigns are one-off.
+             * @enum {string}
+             */
+            campaign_type?: "ongoing" | "one_off";
+            enabled?: boolean;
+            /** @description Scheduled time in Unix seconds. Only present for one-off campaigns. */
+            scheduled_at?: number;
+            /** @description Start time in Unix seconds. Only present for one-off campaigns. */
+            started_at?: number | null;
+            /** @description Completion time in Unix seconds. Only present for one-off campaigns. */
+            completed_at?: number | null;
+            /** @description Audience for a one-off campaign. Only present for one-off campaigns. */
+            audience?: {
+                type?: string;
+                id?: number;
+            }[] | null;
+            trigger_rules?: {
+                [key: string]: unknown;
+            };
+            trigger_only_during_business_hours?: boolean;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+        };
+        campaign_fields: {
+            /** @description Campaign title. */
+            title?: string;
+            /** @description Internal description of the campaign. */
+            description?: string | null;
+            /** @description ID of an inbox in this account. Supported inbox types are Website, Twilio SMS, SMS, and WhatsApp. */
+            inbox_id?: number;
+            /** @description ID of a user in this account to use as the campaign sender. */
+            sender_id?: number | null;
+            /** @description Campaign message content. */
+            message?: string;
+            /** @description Whether an ongoing website campaign is enabled. This does not cancel a scheduled one-off campaign. */
+            enabled?: boolean;
+            /**
+             * Format: date-time
+             * @description Scheduled time for a one-off campaign, as an ISO 8601 timestamp with timezone. Defaults to the current time when omitted; website campaigns ignore this field. Responses return Unix seconds instead.
+             * @example 2027-01-15T10:00:00Z
+             */
+            scheduled_at?: string;
+            /** @description Required when creating a one-off SMS or WhatsApp campaign. Provide at least one label from this account. Contacts matching any selected label are included. When updating, omit this field to retain the existing audience. */
+            audience?: {
+                /** @enum {string} */
+                type: "Label";
+                /** @description ID of a label in this account. */
+                id: number;
+            }[];
+            /**
+             * @description Website campaign trigger rules. Defaults to an empty object and can be omitted for a one-off campaign.
+             * @example {
+             *       "url": "https://example.com/pricing",
+             *       "time_on_page": 10
+             *     }
+             */
+            trigger_rules?: {
+                [key: string]: unknown;
+            };
+            /** @description Restrict an ongoing website campaign to inbox business hours. */
+            trigger_only_during_business_hours?: boolean;
+            template_params?: components["schemas"]["campaign_whatsapp_template_params"];
+        };
+        campaign_create_payload: {
+            /** @description Choose the variant matching the inbox referenced by inbox_id. The channel type is stored on the inbox and cannot be inferred from this request by a schema validator. These variants describe the inputs needed for delivery; creation can accept incomplete inputs without guaranteeing that the campaign will send. */
+            campaign: components["schemas"]["campaign_fields"] & Record<string, never> & ({
+                trigger_rules: {
+                    /** Format: uri */
+                    url: string;
+                };
+            } | Record<string, never> | Record<string, never>);
+        };
+        campaign_update_payload: {
+            campaign: components["schemas"]["campaign_fields"];
+        };
+        campaign_whatsapp_template_params: {
+            /** @description Name of the approved template in the selected inbox's message_templates. */
+            name: string;
+            /**
+             * @description Language code matching that template in the selected inbox.
+             * @example en
+             */
+            language: string;
+            /** @description Template namespace, when present in the selected template. */
+            namespace?: string;
+            /** @description Category of the selected template. */
+            category?: string;
+            /**
+             * @description Values for the selected template's variables, grouped by component. Supply all parameters needed by that template. May be omitted for a template without variables. Body keys use positional numbers or the template's named parameters. Liquid expressions such as {{ contact.name }} are rendered separately for each recipient.
+             * @example {
+             *       "body": {
+             *         "1": "{{ contact.name }}"
+             *       }
+             *     }
+             */
+            processed_params?: {
+                body?: {
+                    [key: string]: string;
+                };
+                /** @description Text parameter values or media_url, media_type, and optional media_name for a media header. */
+                header?: {
+                    [key: string]: unknown;
+                };
+                footer?: {
+                    [key: string]: string;
+                };
+                buttons?: {
+                    [key: string]: unknown;
+                }[];
+            };
+        };
+        data_export: {
+            id: number;
+            /** @example Conversations - 2026-11-09 */
+            name: string;
+            /** @enum {string} */
+            data_type: "contacts" | "conversations";
+            /** @enum {string} */
+            status: "pending" | "processing" | "completed" | "failed";
+            /** @description Validated body options with default columns filled in and duplicate columns removed. */
+            export_options: Record<string, never>;
+            processed_records: number;
+            total_records?: number | null;
+            error_message?: string | null;
+            initiated_by?: {
+                id?: number;
+                name?: string;
+                email?: string;
+            } | null;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+            /** Format: date-time */
+            started_at?: string | null;
+            /** Format: date-time */
+            completed_at?: string | null;
+            /** Format: date-time */
+            artifacts_expired_at?: string | null;
+            stalled?: boolean;
+            downloadable: boolean;
+            /**
+             * @deprecated
+             * @description Whether the legacy contact rerun endpoint can start a new export from this entry.
+             */
+            can_rerun?: boolean;
+            /** @enum {string} */
+            file_format?: "csv" | "zip";
+            can_retry?: boolean;
+            /** Format: date-time */
+            expires_at?: string | null;
+        };
+        contact_export_options: {
+            /** @enum {string} */
+            data_type?: "contacts";
+            /**
+             * @description Contact column names to export. Omitted or empty uses the default columns.
+             * @default [
+             *       "id",
+             *       "name",
+             *       "email",
+             *       "phone_number",
+             *       "labels"
+             *     ]
+             */
+            column_names: string[];
+            /** @description Contact filters, using the same format as POST /contacts/filter. A non-empty payload takes precedence over label. */
+            payload?: {
+                attribute_key: string;
+                attribute_model?: string | null;
+                filter_operator: string;
+                query_operator?: string | null;
+                custom_attribute_type?: string | null;
+                /** @description Values must match the selected attribute and operator; text attributes require strings. */
+                values: (string | number | boolean)[];
+                /** @description IANA timezone for date filters. Omit to use UTC. */
+                timezone?: string;
+            }[];
+            /** @description An existing account label to select contacts when payload is absent or empty. Empty selects all resolved contacts. */
+            label?: string;
+            /** @description Display name for the selection. Does not filter contacts. */
+            scope_name?: string;
+        };
+        conversation_export_options: {
+            /** @enum {string} */
+            data_type: "conversations";
+            /** @description Ordered columns. The first must be conversation_display_id. Captain and SLA fields require the corresponding account feature. */
+            columns?: ("conversation_display_id" | "created_at" | "last_activity_at" | "last_resolved_at" | "inbox_name" | "team_name" | "assignee_name" | "contact_name" | "status" | "priority" | "labels" | "contact_id" | "channel" | "contact_phone_number" | "contact_email" | "contact_country" | "first_reply_at" | "first_response_time_seconds" | "resolution_time_seconds" | "avg_next_response_time_seconds" | "last_captain_handoff_at" | "sla_policy_name" | "sla_status")[];
+            /** @default false */
+            include_message_history: boolean;
+            /** @description Combine fields with AND, choices inside a field with OR. Use none for an unset optional choice. Creation date bounds are UTC. */
+            filters?: {
+                created_at?: {
+                    /** Format: date-time */
+                    gte?: string;
+                    /** Format: date-time */
+                    lt?: string;
+                };
+                inbox_ids?: number[];
+                assignee_ids?: (number | "none")[];
+                team_ids?: (number | "none")[];
+                label_ids?: (number | "none")[];
+                statuses?: ("open" | "resolved" | "pending" | "snoozed")[];
+                priorities?: ("urgent" | "high" | "medium" | "low" | "none")[];
+            };
+        };
+        data_export_page: {
+            payload: components["schemas"]["data_export"][];
+            has_more: boolean;
+            capacity?: {
+                limit: number;
+                in_use: number;
+            };
+        };
+        data_export_capacity_conflict: components["schemas"]["data_export_page"] & {
+            /** @enum {string} */
+            code: "export_limit_reached";
+        };
     };
     responses: never;
     parameters: {
@@ -4797,6 +6983,8 @@ export interface components {
         source_id: string;
         /** @description The attribute by which list should be sorted */
         contact_sort_param: "name" | "email" | "phone_number" | "last_activity_at" | "-name" | "-email" | "-phone_number" | "-last_activity_at";
+        /** @description Order conversations before pagination. Last message sorting requires the account feature and places conversations without public messages last. */
+        conversation_sort: "last_activity_at_asc" | "last_activity_at_desc" | "last_message_at_desc" | "last_message_at_asc" | "created_at_asc" | "created_at_desc" | "priority_asc" | "priority_desc" | "waiting_since_asc" | "waiting_since_desc" | "priority_desc_created_at_asc" | "unread";
         /** @description The numeric ID of the conversation */
         conversation_id: number;
         /** @description The uuid of the conversation */
@@ -4819,8 +7007,13 @@ export interface components {
         public_inbox_identifier: string;
         /** @description The source id of contact obtained on contact create */
         public_contact_identifier: string;
-        /** @description The slug identifier of the portal */
-        portal_id: string;
+        /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+        public_identifier_hash: string;
+        /**
+         * @description The slug of the portal. The numeric portal ID is not accepted.
+         * @example handbook
+         */
+        portal_slug: string;
     };
     requestBodies: never;
     headers: never;
@@ -5462,6 +7655,60 @@ export interface operations {
             };
         };
     };
+    "post-user-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the user on the platform */
+                id: components["parameters"]["platform_user_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Access token of the user */
+                        access_token?: string;
+                        /** @description Expiry timestamp */
+                        expiry?: number | null;
+                        user?: {
+                            /** @description User ID */
+                            id?: number;
+                            /** @description User's full name */
+                            name?: string;
+                            /** @description User's display name */
+                            display_name?: string;
+                            /** @description User's email address */
+                            email?: string;
+                            /** @description User's pubsub token */
+                            pubsub_token?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The given user does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "get-details-of-a-inbox": {
         parameters: {
             query?: never;
@@ -5606,7 +7853,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["public_contact"];
+                    "application/json": components["schemas"]["public_contact_record"];
                 };
             };
             /** @description Unauthorized */
@@ -5622,7 +7869,10 @@ export interface operations {
     };
     "list-all-contact-conversations": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -5656,7 +7906,10 @@ export interface operations {
     };
     "create-a-conversation": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -5694,7 +7947,10 @@ export interface operations {
     };
     "get-single-conversation": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -5739,7 +7995,10 @@ export interface operations {
     };
     "resolve-conversation": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -5785,6 +8044,8 @@ export interface operations {
     "toggle-typing-status": {
         parameters: {
             query: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
                 /** @description Typing status, either 'on' or 'off' */
                 typing_status: string;
             };
@@ -5841,7 +8102,10 @@ export interface operations {
     };
     "update-last-seen": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -5882,9 +8146,12 @@ export interface operations {
             };
         };
     };
-    "list-all-converation-messages": {
+    "list-all-conversation-messages": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -5920,7 +8187,10 @@ export interface operations {
     };
     "create-a-message": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -5960,7 +8230,10 @@ export interface operations {
     };
     "update-a-message": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation. */
+                identifier_hash?: components["parameters"]["public_identifier_hash"];
+            };
             header?: never;
             path: {
                 /** @description The identifier obtained from API inbox channel */
@@ -6122,6 +8395,16 @@ export interface operations {
             query?: {
                 /** @description Page number for pagination */
                 page?: number;
+                /** @description Filter entries by the name or email of the user who performed the action */
+                q?: string;
+                /** @description Filter entries by the type of the audited record */
+                types?: string[];
+                /** @description Only return entries created at or after this unix timestamp */
+                since?: number;
+                /** @description Only return entries created at or before this unix timestamp */
+                until?: number;
+                /** @description Order of the entries by creation time */
+                sort?: "desc" | "asc";
             };
             header?: never;
             path: {
@@ -6141,7 +8424,7 @@ export interface operations {
                     "application/json": {
                         /**
                          * @description Number of items per page
-                         * @example 15
+                         * @example 25
                          */
                         per_page?: number;
                         /**
@@ -6591,6 +8874,27 @@ export interface operations {
                     "application/json": components["schemas"]["bad_request_error"];
                 };
             };
+            /** @description The request was not saved */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Invalid attachment */
+                        error: string;
+                    } | {
+                        /** @example Files cannot be more than 15 */
+                        message: string;
+                        /**
+                         * @example [
+                         *       "files"
+                         *     ]
+                         */
+                        attributes: string[];
+                    };
+                };
+            };
         };
     };
     "delete-canned-response-from-account": {
@@ -6677,6 +8981,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description The request was not saved */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Invalid attachment */
+                        error: string;
+                    } | {
+                        /** @example Files cannot be more than 15 */
+                        message: string;
+                        /**
+                         * @example [
+                         *       "files"
+                         *     ]
+                         */
+                        attributes: string[];
+                    };
                 };
             };
         };
@@ -7268,6 +9593,54 @@ export interface operations {
             };
         };
     };
+    contactExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["contact_export_options"] & unknown;
+            };
+        };
+        responses: {
+            /** @description The contact export was queued. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication or export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Both account export slots are occupied. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export_capacity_conflict"];
+                };
+            };
+            /** @description Invalid contact export options. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     contactFilter: {
         parameters: {
             query?: {
@@ -7313,6 +9686,11 @@ export interface operations {
                         filter_operator?: "equal_to" | "not_equal_to" | "contains" | "does_not_contain";
                         /** @description array of the attribute values to filter */
                         values?: string[];
+                        /**
+                         * @description IANA timezone for created_at and last_activity_at date comparisons, including days_before. Omit to retain UTC behavior. Date-only custom attributes are not converted.
+                         * @example America/Sao_Paulo
+                         */
+                        timezone?: string;
                         /**
                          * @description query operator name
                          * @enum {string}
@@ -7438,6 +9816,324 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["bad_request_error"];
                 };
+            };
+        };
+    };
+    dataExportList: {
+        parameters: {
+            query?: {
+                status?: "active";
+                before_id?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of export entries, newest ID first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export_page"];
+                };
+            };
+            /** @description Authentication or export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid export options. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    contactExportCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["contact_export_options"] | components["schemas"]["conversation_export_options"];
+            };
+        };
+        responses: {
+            /** @description Export entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export"];
+                };
+            };
+            /** @description Authentication or export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Both account export slots are occupied. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export_capacity_conflict"];
+                };
+            };
+            /** @description Invalid export options. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    conversationExportPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["conversation_export_options"];
+            };
+        };
+        responses: {
+            /** @description Up to five matches in descending conversation ID order, as in the export file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {unknown} */
+                        file_format: "csv" | "zip";
+                        rows: Record<string, never>[];
+                    };
+                };
+            };
+            /** @description Authentication or export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid export options. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dataExportShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Export entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export"];
+                };
+            };
+            /** @description Authentication or export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Export unavailable in this account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dataExportRetry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Export entry. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export"];
+                };
+            };
+            /** @description Authentication or export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Export unavailable in this account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account is at capacity or this export cannot be retried. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export_capacity_conflict"] | {
+                        /** @enum {string} */
+                        code: "export_retry_unavailable";
+                    };
+                };
+            };
+        };
+    };
+    dataExportRerun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Newly created export. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export"];
+                };
+            };
+            /** @description Contact export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Export unavailable in this account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Both account export slots are occupied. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["data_export_capacity_conflict"];
+                };
+            };
+            /** @description The export is still running or its selection is invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dataExportDownload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Authorized download. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        download_url: string;
+                    };
+                };
+            };
+            /** @description Authentication or export permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Export unavailable in this account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7866,6 +10562,111 @@ export interface operations {
             };
         };
     };
+    "get-details-of-a-single-portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /**
+                 * @description The slug of the portal. The numeric portal ID is not accepted.
+                 * @example handbook
+                 */
+                portal_slug: components["parameters"]["portal_slug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": 123,
+                     *       "archived": false,
+                     *       "color": "#1F93FF",
+                     *       "config": {
+                     *         "allowed_locales": [
+                     *           {
+                     *             "code": "en",
+                     *             "articles_count": 32,
+                     *             "categories_count": 9
+                     *           }
+                     *         ]
+                     *       },
+                     *       "custom_domain": "chatwoot.help",
+                     *       "header_text": "Handbook",
+                     *       "homepage_link": "https://www.chatwoot.com",
+                     *       "name": "Handbook",
+                     *       "slug": "handbook",
+                     *       "page_title": "Handbook",
+                     *       "account_id": 123,
+                     *       "inbox": {
+                     *         "id": 123,
+                     *         "name": "Chatwoot",
+                     *         "website_url": "chatwoot.com",
+                     *         "channel_type": "Channel::WebWidget",
+                     *         "avatar_url": "https://example.com/avatar.png",
+                     *         "widget_color": "#1F93FF",
+                     *         "website_token": "4cWzuf9i9jxN9tbnv8K9STKU",
+                     *         "enable_auto_assignment": true,
+                     *         "web_widget_script": "<script>...</script>",
+                     *         "welcome_title": "Hi there ! 🙌🏼",
+                     *         "welcome_tagline": "We make it simple to connect with us.",
+                     *         "greeting_enabled": true,
+                     *         "greeting_message": "Hey there 👋, Thank you for reaching out to us.",
+                     *         "channel_id": 123,
+                     *         "working_hours_enabled": true,
+                     *         "enable_email_collect": true,
+                     *         "csat_survey_enabled": true,
+                     *         "timezone": "America/Los_Angeles",
+                     *         "business_name": "Chatwoot",
+                     *         "hmac_mandatory": true
+                     *       },
+                     *       "logo": {
+                     *         "id": 123,
+                     *         "portal_id": 123,
+                     *         "file_type": "image/png",
+                     *         "account_id": 123,
+                     *         "file_url": "https://example.com/logo.png",
+                     *         "blob_id": 123,
+                     *         "filename": "square.png"
+                     *       },
+                     *       "meta": {
+                     *         "all_articles_count": 32,
+                     *         "categories_count": 9,
+                     *         "default_locale": "en"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["portal_item"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description The given portal slug does not exist in the account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
     "update-portal-to-account": {
         parameters: {
             query?: never;
@@ -7873,8 +10674,11 @@ export interface operations {
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
-                /** @description The slug identifier of the portal */
-                id: components["parameters"]["portal_id"];
+                /**
+                 * @description The slug of the portal. The numeric portal ID is not accepted.
+                 * @example handbook
+                 */
+                portal_slug: components["parameters"]["portal_slug"];
             };
             cookie?: never;
         };
@@ -7981,8 +10785,11 @@ export interface operations {
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
-                /** @description The slug identifier of the portal */
-                id: components["parameters"]["portal_id"];
+                /**
+                 * @description The slug of the portal. The numeric portal ID is not accepted.
+                 * @example handbook
+                 */
+                portal_slug: components["parameters"]["portal_slug"];
             };
             cookie?: never;
         };
@@ -8019,8 +10826,11 @@ export interface operations {
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
-                /** @description The slug identifier of the portal */
-                id: components["parameters"]["portal_id"];
+                /**
+                 * @description The slug of the portal. The numeric portal ID is not accepted.
+                 * @example handbook
+                 */
+                portal_slug: components["parameters"]["portal_slug"];
             };
             cookie?: never;
         };
@@ -8104,6 +10914,8 @@ export interface operations {
                 assignee_type?: "me" | "unassigned" | "all" | "assigned";
                 /** @description Filter by conversation status. */
                 status?: "all" | "open" | "resolved" | "pending" | "snoozed";
+                /** @description Order conversations before pagination. Last message sorting requires the account feature and places conversations without public messages last. */
+                sort_by?: components["parameters"]["conversation_sort"];
                 /** @description Filters conversations with messages containing the search term */
                 q?: string;
                 inbox_id?: number;
@@ -8188,6 +11000,8 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description Order conversations before pagination. Last message sorting requires the account feature and places conversations without public messages last. */
+                sort_by?: components["parameters"]["conversation_sort"];
             };
             header?: never;
             path: {
@@ -8229,6 +11043,11 @@ export interface operations {
                         filter_operator?: "equal_to" | "not_equal_to" | "contains" | "does_not_contain";
                         /** @description array of the attribute values to filter */
                         values?: string[];
+                        /**
+                         * @description IANA timezone for created_at and last_activity_at date comparisons, including days_before. Omit to retain UTC behavior. Date-only custom attributes are not converted.
+                         * @example America/Sao_Paulo
+                         */
+                        timezone?: string;
                         /**
                          * @description query operator name
                          * @enum {string}
@@ -8318,11 +11137,11 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @description The priority of the conversation
+                     * @description The priority of the conversation. Set to null to clear the priority.
                      * @example high
-                     * @enum {string}
+                     * @enum {string|null}
                      */
-                    priority?: "urgent" | "high" | "medium" | "low" | "none";
+                    priority?: "urgent" | "high" | "medium" | "low" | null;
                     /**
                      * @description The ID of the SLA policy (Available only in Enterprise edition)
                      * @example 1
@@ -8337,7 +11156,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["conversation"];
+                };
             };
             /** @description Unauthorized */
             401: {
@@ -8355,6 +11176,17 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
                 };
             };
         };
@@ -8438,15 +11270,15 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /**
-                     * @description The priority of the conversation
+                     * @description The priority of the conversation. Omit or set to null to clear the priority.
                      * @example high
-                     * @enum {string}
+                     * @enum {string|null}
                      */
-                    priority: "urgent" | "high" | "medium" | "low" | "none";
+                    priority?: "urgent" | "high" | "medium" | "low" | null;
                 };
             };
         };
@@ -8468,6 +11300,117 @@ export interface operations {
                 };
             };
             /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    "toggle-typing-status-of-a-conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description The numeric ID of the conversation */
+                conversation_id: components["parameters"]["conversation_id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Typing status to set.
+                     * @example on
+                     * @enum {string}
+                     */
+                    typing_status: "on" | "off";
+                    /**
+                     * @description Whether the typing event is for private notes.
+                     * @example false
+                     */
+                    is_private?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    conversationUpdateLastSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description The numeric ID of the conversation */
+                conversation_id: components["parameters"]["conversation_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["conversation_show"];
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description Contact not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8501,6 +11444,11 @@ export interface operations {
                      *     }
                      */
                     custom_attributes: Record<string, never>;
+                    /**
+                     * @description When true, only the keys sent in `custom_attributes` are updated and the remaining keys are kept intact. When false (default), the whole custom attributes hash is replaced. Use the destroy_custom_attributes endpoint to remove keys.
+                     * @default false
+                     */
+                    merge?: boolean;
                 };
             };
         };
@@ -8513,6 +11461,65 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @description The custom attributes of the conversation */
+                        custom_attributes?: Record<string, never>;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description Conversation not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "destroy-custom-attributes-of-a-conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description The numeric ID of the conversation */
+                conversation_id: components["parameters"]["conversation_id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The list of custom attribute keys to remove from the conversation
+                     * @example [
+                     *       "order_id",
+                     *       "previous_conversation"
+                     *     ]
+                     */
+                    custom_attributes: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The remaining custom attributes of the conversation */
                         custom_attributes?: Record<string, never>;
                     };
                 };
@@ -8737,6 +11744,83 @@ export interface operations {
             };
         };
     };
+    getAccountBrandedEmailLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["branded_email_layout"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    updateAccountBrandedEmailLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["account_branded_email_layout_payload"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["branded_email_layout"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
     listAllInboxes: {
         parameters: {
             query?: never;
@@ -8781,19 +11865,21 @@ export interface operations {
             };
         };
     };
-    GetInbox: {
+    inboxCreation: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
-                /** @description ID of the inbox */
-                id: number;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["inbox_create_payload"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {
@@ -8824,21 +11910,19 @@ export interface operations {
             };
         };
     };
-    inboxCreation: {
+    GetInbox: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 /** @description The numeric ID of the account */
                 account_id: components["parameters"]["account_id"];
+                /** @description ID of the inbox */
+                id: number;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["inbox_create_payload"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Success */
             200: {
@@ -8907,6 +11991,73 @@ export interface operations {
             };
             /** @description Inbox not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    listWhatsappMessageTemplates: {
+        parameters: {
+            query?: {
+                /** @description Exact template name to filter by */
+                name?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description ID of the native or Twilio WhatsApp inbox */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Native or Twilio WhatsApp message templates available for the inbox */
+                        payload?: {
+                            [key: string]: unknown;
+                        }[];
+                        meta?: {
+                            /**
+                             * Format: date-time
+                             * @description Time when template synchronization was last attempted
+                             */
+                            last_sync_attempt_at?: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description Inbox not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description The inbox is not a WhatsApp inbox */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9253,9 +12404,207 @@ export interface operations {
             };
         };
     };
-    "list-all-messages": {
+    "list-all-labels": {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Array of labels */
+                        payload?: components["schemas"]["label"][];
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "create-a-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["label_create_update_payload"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["label"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "get-details-of-a-single-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description ID of the label */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["label"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description The given label ID does not exist in the account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "delete-a-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description ID of the label */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description The label does not exist in the account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "update-a-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description ID of the label */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["label_create_update_payload"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["label"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "list-all-messages": {
+        parameters: {
+            query?: {
+                /** @description Fetch messages after the message with this ID. Returns up to 100 messages in ascending order. */
+                after?: number;
+                /** @description Fetch messages before the message with this ID. Returns up to 20 messages in ascending order. */
+                before?: number;
+            };
             header?: never;
             path: {
                 /** @description The numeric ID of the account */
@@ -9280,9 +12629,9 @@ export interface operations {
                             contact?: components["schemas"]["contact"];
                             assignee?: components["schemas"]["agent"];
                             /** Format: date-time */
-                            agent_last_seen_at?: string;
+                            agent_last_seen_at?: string | null;
                             /** Format: date-time */
-                            assignee_last_seen_at?: string;
+                            assignee_last_seen_at?: string | null;
                         };
                         /** @description Array of messages */
                         payload?: components["schemas"]["message"][];
@@ -9324,6 +12673,37 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["conversation_message_create_payload"];
+                "multipart/form-data": {
+                    /**
+                     * @description The content of the message
+                     * @example Here is the screenshot
+                     */
+                    content?: string;
+                    /**
+                     * @description The type of the message
+                     * @example outgoing
+                     * @enum {string}
+                     */
+                    message_type?: "outgoing" | "incoming";
+                    /**
+                     * @description Flag to identify if it is a private note
+                     * @example false
+                     */
+                    private?: boolean;
+                    /**
+                     * @description Content type of the message
+                     * @example text
+                     * @enum {string}
+                     */
+                    content_type?: "text" | "input_email" | "cards" | "input_select" | "form" | "article";
+                    /**
+                     * @description Attributes based on the content type
+                     * @example {}
+                     */
+                    content_attributes?: Record<string, never>;
+                    /** @description Files to attach to the message */
+                    "attachments[]"?: string[];
+                };
             };
         };
         responses: {
@@ -9381,6 +12761,72 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description The message or conversation does not exist in the account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "update-message-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description The numeric ID of the conversation */
+                conversation_id: components["parameters"]["conversation_id"];
+                /** @description The numeric ID of the message */
+                message_id: components["parameters"]["message_id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The new status of the message
+                     * @enum {string}
+                     */
+                    status: "sent" | "delivered" | "read" | "failed";
+                    /** @description Error description, stored only when status is failed */
+                    external_error?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["generic_id"] & components["schemas"]["message"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+            /** @description The message does not belong to an API channel inbox */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9584,6 +13030,64 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["bad_request_error"];
                 };
+            };
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    profile: {
+                        name?: string;
+                        email?: string;
+                        display_name?: string;
+                        message_signature?: string;
+                        phone_number?: string;
+                        current_password?: string;
+                        password?: string;
+                        password_confirmation?: string;
+                        ui_settings?: Record<string, never>;
+                    };
+                };
+                "multipart/form-data": {
+                    profile: {
+                        name?: string;
+                        email?: string;
+                        display_name?: string;
+                        message_signature?: string;
+                        phone_number?: string;
+                        current_password?: string;
+                        password?: string;
+                        password_confirmation?: string;
+                        /** Format: binary */
+                        avatar?: string;
+                        ui_settings?: Record<string, never>;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["user"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -10498,6 +14002,42 @@ export interface operations {
             };
         };
     };
+    downloadConversationSummary: {
+        parameters: {
+            query: {
+                /** @description Start of the reporting period in Unix seconds. */
+                since: number;
+                /** @description End of the reporting period in Unix seconds. */
+                until: number;
+                business_hours?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CSV attachment with one account summary row for the period. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            /** @description Authentication or reports permission required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "get-account-conversation-metrics": {
         parameters: {
             query: {
@@ -10599,8 +14139,6 @@ export interface operations {
                 since?: string;
                 /** @description The timestamp from where report should stop (Unix timestamp). */
                 until?: string;
-                /** @description Whether to filter by business hours. */
-                business_hours?: boolean;
             };
             header?: never;
             path: {
@@ -10640,6 +14178,240 @@ export interface operations {
             };
         };
     };
+    "get-inbox-summary-report": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Whether to calculate metrics using business hours only. */
+                business_hours?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["inbox_summary"];
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "get-agent-summary-report": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Whether to calculate metrics using business hours only. */
+                business_hours?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["agent_summary"];
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "get-team-summary-report": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Whether to calculate metrics using business hours only. */
+                business_hours?: boolean;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["team_summary"];
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "get-first-response-time-distribution": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["first_response_time_distribution"];
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "get-inbox-label-matrix": {
+        parameters: {
+            query?: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description Filter by specific inbox IDs. */
+                inbox_ids?: number[];
+                /** @description Filter by specific label IDs. */
+                label_ids?: number[];
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["inbox_label_matrix"];
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
+    "get-outgoing-messages-count": {
+        parameters: {
+            query: {
+                /** @description The timestamp from where report should start (Unix timestamp). */
+                since?: string;
+                /** @description The timestamp from where report should stop (Unix timestamp). */
+                until?: string;
+                /** @description The entity to group outgoing message counts by. */
+                group_by: "agent" | "team" | "inbox" | "label";
+            };
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["outgoing_messages_count"];
+                };
+            };
+            /** @description Access denied */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["bad_request_error"];
+                };
+            };
+        };
+    };
     getConversationMessages: {
         parameters: {
             query?: never;
@@ -10662,6 +14434,217 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["conversation_messages"];
                 };
+            };
+        };
+    };
+    "list-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["campaign"][];
+                };
+            };
+            /** @description Authentication failed or the user is not an account administrator */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API access is disabled for the account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "create-campaign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["campaign_create_payload"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["campaign"];
+                };
+            };
+            /** @description Authentication failed or the user is not an account administrator */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API access is disabled for the account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "get-campaign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description Account-scoped campaign ID returned by the campaign API. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["campaign"];
+                };
+            };
+            /** @description Authentication failed or the user is not an account administrator */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API access is disabled for the account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "delete-campaign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description Account-scoped campaign ID returned by the campaign API. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication failed or the user is not an account administrator */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API access is disabled for the account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "update-campaign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The numeric ID of the account */
+                account_id: components["parameters"]["account_id"];
+                /** @description Account-scoped campaign ID returned by the campaign API. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["campaign_update_payload"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["campaign"];
+                };
+            };
+            /** @description Authentication failed or the user is not an account administrator */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description API access is disabled for the account */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Campaign validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

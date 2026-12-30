@@ -40,8 +40,8 @@ export function handleApiError(error: unknown): string {
     if (error.message.includes("ETIMEDOUT")) {
       return "Error: Request timed out. Please try again.";
     }
-    return `Error: ${error.message}`;
+    return "Error: Unexpected failure while contacting Chatwoot.";
   }
 
-  return `Error: Unexpected error occurred: ${String(error)}`;
+  return "Error: Unexpected error occurred while contacting Chatwoot.";
 }

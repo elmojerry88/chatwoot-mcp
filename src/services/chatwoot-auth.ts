@@ -39,8 +39,7 @@ export async function loginToChatwoot(
   });
 
   if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`Login failed: ${response.status} ${error}`);
+    throw new Error(`Login failed with status ${response.status}.`);
   }
 
   // Extract tokens from response headers

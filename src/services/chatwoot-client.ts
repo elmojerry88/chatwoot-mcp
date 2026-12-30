@@ -19,6 +19,9 @@ export interface ChatwootClientConfig {
   /** Base URL of your Chatwoot instance */
   baseUrl: string;
 
+  /** Optional Platform App token, kept separate from account user credentials. */
+  platformAppToken?: string;
+
   /** Method 1: API Access Token (recommended if available) */
   apiAccessToken?: string;
 
@@ -26,6 +29,22 @@ export interface ChatwootClientConfig {
   email?: string;
   password?: string;
 }
+
+const normalizeHttpErrors: Middleware = {
+  async onResponse({ response }) {
+    if (response.ok || response.status === 304) return;
+
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.set("content-type", "application/json");
+    return new Response(JSON.stringify({ message: "Chatwoot request failed." }), {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  },
+};
 
 /**
  * Creates a configured Chatwoot API client.
@@ -35,6 +54,7 @@ export async function createChatwootClient(config: ChatwootClientConfig) {
   const client = createClient<paths>({
     baseUrl: config.baseUrl,
   });
+  client.use(normalizeHttpErrors);
 
   // Method 1: API Access Token (simple, no expiration handling needed)
   if (config.apiAccessToken) {
@@ -127,9 +147,32 @@ export async function createChatwootClient(config: ChatwootClientConfig) {
  * Global client instance
  */
 let clientInstance: ReturnType<typeof createClient<paths>> | null = null;
+let clientApiInstance: ReturnType<typeof createClient<paths>> | null = null;
+let platformApiInstance: ReturnType<typeof createClient<paths>> | null = null;
 
 export async function initializeClient(config: ChatwootClientConfig) {
   clientInstance = await createChatwootClient(config);
+  // Client API routes with no OpenAPI security requirement must not inherit the
+  // account user's API token or JWT headers from the application client.
+  clientApiInstance = createClient<paths>({ baseUrl: config.baseUrl });
+  clientApiInstance.use(normalizeHttpErrors);
+
+  platformApiInstance = null;
+  if (config.platformAppToken) {
+    const platformClient = createClient<paths>({ baseUrl: config.baseUrl });
+    const platformAuthMiddleware: Middleware = {
+      async onRequest({ request }) {
+        request.headers.set(
+          "Authorization",
+          `Bearer ${config.platformAppToken}`
+        );
+        return request;
+      },
+    };
+    platformClient.use(platformAuthMiddleware);
+    platformClient.use(normalizeHttpErrors);
+    platformApiInstance = platformClient;
+  }
 }
 
 export function getClient(): ReturnType<typeof createClient<paths>> {
@@ -139,4 +182,24 @@ export function getClient(): ReturnType<typeof createClient<paths>> {
     );
   }
   return clientInstance;
+}
+
+/** Returns a client for documented public Client API routes without credentials. */
+export function getClientApiClient(): ReturnType<typeof createClient<paths>> {
+  if (!clientApiInstance) {
+    throw new Error(
+      "Client API client not initialized. Call initializeClient() first."
+    );
+  }
+  return clientApiInstance;
+}
+
+/** Returns a Platform API client authenticated only with the separate app token. */
+export function getPlatformApiClient(): ReturnType<typeof createClient<paths>> {
+  if (!platformApiInstance) {
+    throw new Error(
+      "Platform API client is unavailable. Configure CHATWOOT_PLATFORM_APP_TOKEN to use Platform API tools."
+    );
+  }
+  return platformApiInstance;
 }
