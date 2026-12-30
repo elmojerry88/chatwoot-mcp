@@ -13,7 +13,7 @@ Model Context Protocol (MCP) server for Chatwoot API integration. Enables AI ass
 
 ### Conversations
 
-- `chatwoot_list_conversations` - List conversations with filtering (status, assignee, inbox)
+- `chatwoot_list_conversations` - List conversations with documented status, assignee, inbox, team, label, search, and sort filters
 - `chatwoot_get_conversation` - Get detailed info for a specific conversation
 - `chatwoot_get_conversation_list_metadata` - Get filtered conversation counts
 - `chatwoot_create_conversation` - Create a conversation
@@ -32,8 +32,8 @@ Model Context Protocol (MCP) server for Chatwoot API integration. Enables AI ass
 
 ### Messages
 
-- `chatwoot_list_messages` - List all messages in a conversation
-- `chatwoot_create_message` - Send a message or create an internal note
+- `chatwoot_list_messages` - List messages with the documented `after` and `before` cursors
+- `chatwoot_create_message` - Send a message or create an internal note, including documented content and WhatsApp template fields; attachments can be supplied as inline base64 bytes
 - `chatwoot_update_message_status` - Update message status
 - `chatwoot_delete_a_message` - Delete a message
 
@@ -164,17 +164,17 @@ Model Context Protocol (MCP) server for Chatwoot API integration. Enables AI ass
 ### Profile
 
 - `chatwoot_get_profile` - Get the authenticated user's profile
-- `chatwoot_update_profile` - Update JSON profile fields
+- `chatwoot_update_profile` - Update profile fields and upload an avatar
 
-Contact create and update support `avatar_url`; binary avatar uploads are not exposed. The existing message create tool remains unchanged and does not expose multipart attachments.
-Profile JSON updates are supported; multipart avatar upload is not exposed by the shared client.
+Contact create and update accept either `avatar_url` or an inline base64 avatar object. Message attachments use inline base64 bytes and multipart transport. The server never opens a caller-provided local path for an upload. Individual files are limited to 10 MiB, and one message's attachments are limited to 10 MiB total.
+Profile updates support both the documented JSON fields and multipart avatar upload using inline base64 bytes.
+
+JWT tokens are stored under `~/.chatwoot-mcp` only when the directory and cache file have owner-only permissions (0700 and 0600). Cache writes use an atomic replacement; unsafe existing permissions are rejected. If the platform cannot verify file ownership, JWT authentication continues without caching. Tool output redacts recognized sensitive fields and registered credentials. Both text and `structuredContent` are bounded by the configured character limit; truncated structured results include `_mcp_truncation` metadata and a narrowing/pagination hint.
 
 ### Account
 
 - `chatwoot_get_account_details` - Get account details
-- `chatwoot_update_account` - Update account fields with the documented JSON body
-
-The form-urlencoded variant of the account update body is not exposed.
+- `chatwoot_update_account` - Update account fields using the documented JSON or form-urlencoded body
 
 ### Account agent bots
 
@@ -184,7 +184,7 @@ The form-urlencoded variant of the account update body is not exposed.
 - `chatwoot_update_an_account_agent_bot` - Update an account agent bot
 - `chatwoot_delete_an_account_agent_bot` - Delete an account agent bot
 
-Binary avatar uploads are not exposed for account agent bot create or update.
+Account agent bot create and update accept either `avatar_url` or an inline base64 avatar object.
 
 ### Audit logs
 
@@ -226,7 +226,7 @@ Client API requests use the configured Chatwoot URL without sending the account 
 
 - `chatwoot_platform_list_all_account_users` - List users in an account
 - `chatwoot_platform_create_an_account_user` - Add an account user
-- `chatwoot_platform_delete_an_account_user` - Blocked until the API contract identifies the target user; no delete request is sent
+- `chatwoot_platform_delete_an_account_user` - Remove an account user by required positive `user_id`; requires `confirm_delete: true`. A successful HTTP 200 means the request was accepted and does not prove that a user association existed or was removed.
 - `chatwoot_platform_create_an_account` - Create an account
 - `chatwoot_platform_get_details_of_an_account` - Get account details
 - `chatwoot_platform_update_an_account` - Update an account
@@ -243,7 +243,7 @@ Client API requests use the configured Chatwoot URL without sending the account 
 - `chatwoot_platform_get_sso_url_of_a_user` - Get a platform user's SSO URL
 - `chatwoot_platform_post_user_token` - Request a platform user token
 
-Set `CHATWOOT_PLATFORM_APP_TOKEN` to enable these tools. The account-user delete route in the verified specification has no user selector or request body. Binary avatar uploads for Platform agent bots are not supported; `avatar_url` is available.
+Set `CHATWOOT_PLATFORM_APP_TOKEN` to enable these tools. The account-user delete selector is a controller-verified `user_id` query extension omitted from the preserved Swagger snapshot; the tool requires local semantic confirmation and sends no request body. Platform agent bot create and update accept either `avatar_url` or an inline base64 avatar object.
 
 Sensitive token fields are removed from Platform user responses. SSO URL query values are masked, and the generated user token is not returned.
 
@@ -263,7 +263,7 @@ Sensitive token fields are removed from Platform user responses. SSO URL query v
 - `chatwoot_get_inbox_label_matrix` - Get inbox-label matrix
 - `chatwoot_get_outgoing_messages_count` - Get outgoing message counts
 
-The documented reports conversation route with a trailing slash remains blocked pending alias validation.
+The V2 account metrics route without a trailing slash and agent metrics route with a trailing slash are distinct documented contracts. The unversioned `GET /accounts/{account_id}/conversations/{conversation_id}/messages` path is not applicable to v4.21.0 because it is absent from the official API routes; it is not registered or duplicated as V1.
 
 ### CSAT survey
 
@@ -386,10 +386,12 @@ Once connected, you can ask Claude things like:
 
 ## Testing
 
-Run integration tests:
+Run the mocked suite without reading a project `.env` file or exercising the real integration test:
 
 ```bash
-npm test
+DOTENV_CONFIG_PATH=/tmp/chatwoot-mcp-test-absent.env DOTENV_CONFIG_QUIET=true \
+CHATWOOT_BASE_URL=https://chatwoot.example.test CHATWOOT_API_TOKEN=synthetic-test-token \
+npm test -- --exclude test/chatwoot-client.test.ts
 ```
 
 Watch mode:

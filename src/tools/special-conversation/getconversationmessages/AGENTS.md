@@ -5,13 +5,15 @@
 - Método e caminho: `GET /accounts/{account_id}/conversations/{conversation_id}/messages`
 - Operation ID: `getConversationMessages`
 - Família: special
-- Versão HTTP: rota especial sem prefixo API V1/V2; confirmar suporte
+- Versão HTTP: sem prefixo API V1/V2 no snapshot Swagger; sem rota correspondente no código oficial v4.21.0
 - Responsabilidade: Get messages from a conversation
 - Fonte: [Swagger oficial do Chatwoot v4.21.0](https://github.com/chatwoot/chatwoot/blob/v4.21.0/swagger/swagger.json) e [documentação da família](https://developers.chatwoot.com/api-reference/introduction). Fonte estrutural MIT, atribuição a Chatwoot e contribuidores.
-- Estado MCP: validar alias antes de implementar
+- Estado MCP: não aplicável a v4.21.0; não registada
 - Ferramenta proposta: `chatwoot_special_get_conversation_messages`
 - Destino: `src/tools/special-conversation/getconversationmessages/index.ts`
 - Segurança especificada: sem esquema declarado — confirmar identidade/permissões da família; não assumir acesso anónimo
+
+O path está no snapshot Swagger preservado, mas não existe nas rotas oficiais do Rails v4.21.0. Não é evidência de alias para a rota V1 nem de autenticação independente. Classifica-se como não aplicável ao release de destino e não se regista ferramenta duplicada.
 
 Cabeçalhos conforme as alternativas declaradas acima: userBearerAuth, agentBotBearerAuth e platformAppBearerAuth usam Authorization: Bearer <token>, cada um com credencial própria; userApiKey, agentBotApiKey e platformAppApiKey usam api_access_token. Bearer está documentado desde v4.19.0. Não substituir credencial de um âmbito pela de outro. A Client API usa inbox_identifier e contact_identifier quando declarados no caminho. Não incluir credenciais nos argumentos MCP.
 
